@@ -18,7 +18,7 @@ Katz can:
 - record decisions, suggested fixes, evaluations, and revision history; and
 - generate navigable review reports from the issue ledger.
 
-Planning a study with Katz? Read the [workflow guide](src/katz/docs_content/workflow.md) before drafting the plan. It is available before installation.
+Run `katz guide` for the workflow and `katz next` in the project directory for the next step. The [workflow guide](src/katz/docs_content/workflow.md) is also available before installation.
 
 Katz also provides a lightweight pre-delivery review for an already-authored
 research report. It does not initialize the manuscript ledger or chunk the
