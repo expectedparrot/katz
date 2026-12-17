@@ -58,7 +58,7 @@ def test_agent_bootstrap_is_read_only_and_returns_actions(tmp_path: Path) -> Non
     assert result["next_actions"][0]["command"] == ["katz", "init"]
     assert result["next_actions"][0]["mutates_state"] is True
     assert before == after
-    assert not (repo / ".katz").exists()
+    assert not (repo / "katz").exists()
 
 
 def test_every_envelope_has_the_agent_first_shape(tmp_path: Path) -> None:
@@ -281,9 +281,9 @@ def test_unified_ingest_detects_jobs_without_mutating(tmp_path: Path) -> None:
     jobs_path = repo / "jobs.ep"
     katz(repo, "spotter", "jobs", "--output", str(jobs_path))
 
-    before = len(list((repo / ".katz").rglob("issue.json")))
+    before = len(list((repo / "katz").rglob("issue.json")))
     preview = katz(repo, "ingest", str(jobs_path))
-    after = len(list((repo / ".katz").rglob("issue.json")))
+    after = len(list((repo / "katz").rglob("issue.json")))
 
     assert preview["mode"] == "preview"
     assert preview["detection"]["kind"] == "jobs_package"

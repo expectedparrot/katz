@@ -9,6 +9,11 @@ to a generated HTML report.
 
 See `katz docs show reliability` for execution-plan and audit migration requirements.
 
+For a new paper, use `katz workspace new NAME --from SOURCE` and enter
+`papers/NAME`. Use `katz session brief` and `katz next` to discuss the paper.
+A formal review is optional. See `katz docs show workflow` for conversations
+and follow-up questions.
+
 ## Step 0 — Bootstrap
 
 Run `katz next` first. It returns the current phase and recommended next steps.
@@ -24,7 +29,7 @@ The response includes `data.phase` (where you are) and `data.action` (what to do
 
 ## Step 1 — Initialize
 
-katz requires a git repository. Initialize `.katz/` at the repo root:
+katz requires a git repository. Initialize `katz/` at the repo root:
 
 ```bash
 katz init

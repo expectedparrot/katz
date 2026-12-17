@@ -34,7 +34,7 @@ Run `katz paper status` and confirm `"valid": true` and that sections exist. If 
 - If a section ID was provided, use `katz paper section <id>` to get its byte range and line range, then read just that portion of the manuscript.
 - If no section ID was provided, list all sections with `katz paper status` and process each section in turn.
 
-The canonical manuscript lives at `.katz/versions/<commit>/paper/manuscript.md` where `<commit>` comes from `katz paper status`.
+The canonical manuscript lives at `katz/versions/<commit>/paper/manuscript.md` where `<commit>` comes from `katz paper status`.
 
 ### 3. Read and analyze
 

@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.katz-venv/
 dist/
 build/
 *.egg-info/

@@ -1,6 +1,7 @@
 """`katz workspace` commands: standalone review workspaces."""
 from __future__ import annotations
 
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -13,7 +14,7 @@ from ..assets import copy_referenced_images
 from ..edsl_bridge import SPOTTER_RECOMMENDED_MAX_TOKENS
 from ..errors import KatzError, capture_envelopes, emit_json, fail
 from ..manuscript import _provenance_sidecar_path, ventilate_markdown
-from ..storage import KATZ_DIR
+from ..storage import initialize_ledger, paper_workspaces
 from .paper import _register_manuscript, paper_auto_chunk, paper_prepare
 
 
@@ -112,15 +113,16 @@ def _inferred_source_fields(from_source: Path, backend: str) -> tuple[str, str]:
 
 @workspace_app.command("new")
 def workspace_new(
-    directory: Path = typer.Argument(..., help="Workspace directory to create (must not already exist)."),
+    directory: Path = typer.Argument(..., help="Paper name under papers/ or an explicit path with a parent directory."),
     canonical: Optional[Path] = typer.Option(
         None, "--canonical", exists=True, file_okay=True, dir_okay=False, readable=True,
         help="Already-prepared canonical Markdown to copy in as-is.",
     ),
     from_source: Optional[Path] = typer.Option(
         None, "--from", exists=True, file_okay=True, dir_okay=False, readable=True,
-        help="PDF, LaTeX, or Markdown source: prepare, ventilate, register, and package review jobs in one step.",
+        help="PDF, LaTeX, or Markdown source: prepare, ventilate, register and map the paper.",
     ),
+    package: bool = typer.Option(False, "--package", help="Also enable the default checks and package Jobs. Implied by --model."),
     backend: str = typer.Option("auto", "--backend", help="paper2md backend for --from PDF sources."),
     model: Optional[str] = typer.Option(
         None, "--model",
@@ -134,13 +136,13 @@ def workspace_new(
     source_format: str = typer.Option("markdown", "--source-format"),
     source_method: str = typer.Option("workspace-new", "--source-method"),
 ) -> None:
-    """Create a standalone review workspace and, with --from, package the review.
+    """Create a standalone paper workspace and pause for a research discussion.
 
     With --canonical, copies an already-prepared Markdown manuscript into a new
     Git workspace, commits it, and registers it. With --from, additionally runs
     the local pipeline first (PDF/LaTeX conversion, ventilation) and afterward
-    maps sections, enables the recommended spotters, and builds jobs.ep — then
-    stops. Model execution stays outside Katz: inspect the prepared manuscript
+    maps sections. Use --package or --model to request automatic setup.
+    Model execution stays outside Katz. Inspect the prepared manuscript
     against its source, then authorize the suggested `ep run` yourself.
     """
     import os
@@ -157,6 +159,14 @@ def workspace_new(
                 "validation_error",
                 {"canonical": str(canonical), "next_action": ["katz", "paper", "prepare", str(canonical)]},
             )
+        if canonical and (package or model):
+            raise KatzError("--package and --model require --from", "validation_error")
+        if directory in (Path("."), Path("..")):
+            raise KatzError("Supply a new paper name or directory", "validation_error")
+        if not directory.is_absolute() and len(directory.parts) == 1 and Path.cwd().name != "papers":
+            directory = Path("papers") / directory
+        if directory.resolve().parent.name == "papers" and directory.name.lower() == "researcher":
+            raise KatzError("The researcher directory is reserved for shared preferences", "validation_error")
         if directory.exists():
             raise KatzError(
                 "Workspace directory already exists",
@@ -233,7 +243,7 @@ def workspace_new(
             previous_cwd = Path.cwd()
             os.chdir(workspace)
             try:
-                (workspace / KATZ_DIR / "versions").mkdir(parents=True, exist_ok=True)
+                ledger = initialize_ledger()
                 registration = _register_manuscript(
                     workspace_canonical,
                     source_root=source_root,
@@ -244,12 +254,13 @@ def workspace_new(
 
                 jobs_ready = False
                 if from_source is not None:
+                    _compose_step(steps, "auto_chunk", paper_auto_chunk, commit=None)
+                if from_source is not None and (package or model):
                     # Local, deterministic review setup. Each step is
                     # best-effort: a failure is recorded and dependents are
                     # skipped, but the created workspace is always reported.
                     from .spotter import spotter_enable, spotter_init_catalog, spotter_jobs, spotter_models
 
-                    _compose_step(steps, "auto_chunk", paper_auto_chunk, commit=None)
                     catalog = _compose_step(steps, "spotter_catalog", spotter_init_catalog, preset="default")
                     enabled = None
                     if catalog is not None:
@@ -286,18 +297,12 @@ def workspace_new(
                 f"{from_source} before any model reviews it (reading order, tables, equations, figures)."
             )
             if jobs_ready:
-                model_list = "models.ep" if model is not None else "<models.ep from `katz spotter models`>"
-                next_steps.append(
-                    f"cd {workspace} && ep run jobs.ep --model_list {model_list} --output results.ep"
-                )
-                next_steps.append(
-                    "katz results audit results.ep --jobs jobs.ep && katz ingest results.ep --apply && katz next"
-                )
-        else:
-            next_steps.append(f"cd {workspace} && katz next")
+                next_steps.append("Inspect the Jobs and estimated cost, run ep check and obtain approval before execution.")
+        next_steps.append(f"cd {shlex.quote(str(workspace))} && katz next")
 
         emit_json({
             "workspace": str(workspace),
+            "ledger": str(ledger),
             "git_initialized": True,
             "canonical": str(workspace_canonical.relative_to(workspace)),
             "source": {"root": source_root, "uri": source_uri},
@@ -305,9 +310,16 @@ def workspace_new(
             "steps": steps,
             "jobs_ready": jobs_ready if from_source is not None else None,
             "execution_boundary": (
-                "Katz packaged the review but never runs models; the `ep run` step is yours to authorize."
+                "Katz never runs models. Inspect jobs and estimated cost, run ep check, and obtain approval before ep run."
                 if from_source is not None else None
             ),
         }, next_steps=next_steps, warnings=[{"code": "workspace_incomplete", "step": name, "message": "Setup failed; run katz next in the preserved workspace."} for name, step in steps.items() if step.get("status") == "error"])
     except KatzError as exc:
         fail(exc.message, exc.code, exc.details)
+
+
+@workspace_app.command("list")
+def workspace_list(directory: Optional[Path] = typer.Argument(None)) -> None:
+    """List separate paper repositories under DIRECTORY (default papers/)."""
+    folder = directory or (Path.cwd() if Path.cwd().name == "papers" else Path("papers"))
+    emit_json(paper_workspaces(folder))

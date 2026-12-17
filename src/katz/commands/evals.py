@@ -26,7 +26,7 @@ eval_app = typer.Typer(help="Manage evaluation criteria and responses.")
 def eval_init_catalog(
     preset: str = typer.Option("default", "--preset"),
 ) -> None:
-    """Populate the eval catalog (.katz/evals/) from a preset. Skips existing."""
+    """Populate the eval catalog for this paper from a preset. Skips existing."""
     try:
         names = _load_collection("evals", preset)
         ensure_initialized()
@@ -57,7 +57,7 @@ def eval_init_catalog(
 def eval_catalog(
     category: Optional[str] = typer.Option(None, "--category"),
 ) -> None:
-    """List available eval criteria in the catalog (.katz/evals/)."""
+    """List available eval criteria in the catalog for this paper."""
     try:
         ensure_initialized()
         catalog_dir = katz_root() / "evals"

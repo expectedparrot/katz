@@ -2,7 +2,7 @@
 """Gather structured review data from katz for referee report synthesis.
 
 Reads paper metadata, all issues (with investigations), and section info.
-Outputs a single JSON file (.katz/review_data.json) that an agent can use
+Outputs a single JSON file (review_data.json) that an agent can use
 to write a narrative referee report.
 """
 
@@ -23,8 +23,8 @@ def run_katz(*args):
     return payload["data"]
 
 
-def load_sections(commit):
-    path = Path(f".katz/versions/{commit}/paper_map.jsonl")
+def load_sections(version_dir):
+    path = version_dir / "paper_map.jsonl"
     sections = []
     with open(path) as f:
         for line in f:
@@ -35,14 +35,15 @@ def load_sections(commit):
 
 
 def main():
-    output = sys.argv[1] if len(sys.argv) > 1 else ".katz/review_data.json"
 
     status = run_katz("paper", "status")
     commit = status["commit"]
-    sections = load_sections(commit)
+    version_dir = Path(status["version_dir"])
+    output = sys.argv[1] if len(sys.argv) > 1 else str(version_dir.parent.parent / "review_data.json")
+    sections = load_sections(version_dir)
 
     # Load manuscript for title extraction
-    manuscript_path = Path(f".katz/versions/{commit}/paper/manuscript.md")
+    manuscript_path = version_dir / status["canonical"]
     manuscript_lines = manuscript_path.read_text(encoding="utf-8").splitlines()
     paper_title = ""
     for line in manuscript_lines[:5]:

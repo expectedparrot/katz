@@ -29,13 +29,13 @@ Reads the canonical manuscript from a registered katz paper, identifies logical 
 
 ### 2. Read the canonical manuscript
 
-The canonical manuscript is stored inside `.katz/`. To find it, run:
+The canonical manuscript is stored inside `katz/`. To find it, run:
 
 ```bash
 katz paper resolve 0 1
 ```
 
-This confirms the manuscript is accessible. Then read the full manuscript from the version directory. The path is `.katz/versions/<commit>/paper/manuscript.md` where `<commit>` is from `katz paper status`.
+This confirms the manuscript is accessible. Then read the full manuscript from the version directory. The path is `katz/versions/<commit>/paper/manuscript.md` where `<commit>` is from `katz paper status`.
 
 Check `katz paper status` for `source_format` to know whether the manuscript is TeX or markdown.
 

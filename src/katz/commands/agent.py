@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import typer
@@ -12,7 +13,8 @@ from ..assets import AGENT_API_VERSION, SCHEMAS_DIR, TEMPLATES_DIR
 from ..edsl_bridge import SPOTTER_RECOMMENDED_MAX_TOKENS
 from ..errors import KatzError, emit_json, fail
 from ..issues import VALID_STATES, _load_issue
-from ..storage import ACTIVE_VERSION, KATZ_DIR, current_commit, load_version, read_json
+from ..session import conversation_step, profile, session_state
+from ..storage import paper_workspaces, ACTIVE_VERSION, KATZ_DIR, katz_root, current_commit, load_version, read_json
 
 
 agent_app = typer.Typer(help="Discover state and next actions for coding agents.")
@@ -27,9 +29,11 @@ def _agent_action(
     requires_network: bool = False,
     requires_user_approval: bool = False,
     reason: Optional[str] = None,
+    kind: str = "do",
 ) -> dict[str, Any]:
     action = {
         "id": action_id,
+        "kind": kind,
         "purpose": purpose,
         "command": command,
         "mutates_state": mutates_state,
@@ -104,19 +108,20 @@ def _manuscript_candidates(root: Path) -> list[dict[str, Any]]:
     candidates: list[dict[str, Any]] = []
     ignored = {
         ".git", ".katz", ".venv", "node_modules", "dist", "build",
-        ".claude", ".codex", ".agents", "site-packages",
+        ".claude", ".codex", ".agents", ".katz-venv", "site-packages",
+        ".cursor", ".opencode", ".pi", ".kiro", ".cline", ".fx",
     }
     ignored_names = {
-        "agents.md", "claude.md", "readme.md", "contributing.md",
+        "agents.md", "claude.md", "readme.md", "contributing.md", "skill.md",
         "review.md", "review.html", "investigated-review.html",
     }
     preferred_names = {"paper.md", "manuscript.md", "article.md", "paper.tex", "manuscript.tex"}
     for path in root.rglob("*"):
-        if not path.is_file() or any(part in ignored for part in path.parts):
+        relative = path.relative_to(root)
+        if relative.parts[0] == KATZ_DIR or not path.is_file() or any(part in ignored for part in relative.parts):
             continue
         if path.suffix.lower() not in {".md", ".tex", ".pdf"}:
             continue
-        relative = path.relative_to(root)
         if path.name.lower() in ignored_names or path.name.lower().endswith((".jobs.ep", "-results.ep")):
             continue
         score = 0
@@ -190,6 +195,18 @@ def _manuscript_candidates(root: Path) -> list[dict[str, Any]]:
 
 
 def _agent_state() -> dict[str, Any]:
+    collection = Path.cwd() if Path.cwd().name == "papers" else Path.cwd() / "papers"
+    workspaces = paper_workspaces(collection)
+    if workspaces and not any((Path.cwd() / name / "versions").is_dir() for name in (KATZ_DIR, ".katz")):
+        return {
+            "schema_version": AGENT_API_VERSION, "phase": "paper_selection", "ready": False,
+            "repository": {"workspaces": workspaces}, "prerequisites": {}, "review": None,
+            "next_actions": [_agent_action(
+                "choose_workspace", "Ask which paper to resume, then run katz next inside its workspace.",
+                ["katz", "workspace", "list", str(collection)], mutates_state=False, kind="ask",
+                requires_user_approval=True)],
+            "blockers": [],
+        }
     git_probe = subprocess.run(
         ["git", "rev-parse", "--show-toplevel"],
         text=True,
@@ -207,6 +224,13 @@ def _agent_state() -> dict[str, Any]:
             "review": None,
             "next_actions": [
                 _agent_action(
+                    "choose_source",
+                    "Ask which paper to work on and suggest a short workspace name. "
+                    "Use katz workspace new NAME --from SOURCE to create papers/NAME, then enter it.",
+                    ["katz", "workspace", "new", "--help"],
+                    kind="ask", mutates_state=False, requires_user_approval=True,
+                ),
+                _agent_action(
                     "initialize_git",
                     "Create a Git repository so manuscript versions can be anchored",
                     ["git", "init"],
@@ -214,7 +238,7 @@ def _agent_state() -> dict[str, Any]:
                     requires_user_approval=True,
                 )
             ],
-            "blockers": [{"code": "not_git_repo", "message": "Katz requires a Git repository."}],
+            "blockers": [{"code": "not_git_repo", "message": "Create a paper workspace or enter an existing repository."}],
         }
 
     root = Path(git_probe.stdout.strip())
@@ -226,7 +250,8 @@ def _agent_state() -> dict[str, Any]:
         stderr=subprocess.PIPE,
         check=False,
     )
-    initialized = (root / KATZ_DIR).is_dir()
+    ledger = katz_root()
+    initialized = (ledger / "versions").is_dir()
     ep_profile = _ep_local_profile_state(root)
     prerequisites = {
         "katz": {"available": True},
@@ -246,6 +271,7 @@ def _agent_state() -> dict[str, Any]:
     repository = {
         "is_git_repository": True,
         "root": str(root),
+        "ledger": str(ledger),
         "head": None,
         "dirty": bool(status_probe.stdout.strip()),
     }
@@ -268,7 +294,7 @@ def _agent_state() -> dict[str, Any]:
             "blockers": [],
         }
 
-    active_path = root / KATZ_DIR / ACTIVE_VERSION
+    active_path = ledger / ACTIVE_VERSION
     if not active_path.is_file():
         candidates = _manuscript_candidates(root)
         actions = []
@@ -338,7 +364,18 @@ def _agent_state() -> dict[str, Any]:
     ] if (dest / "runs").is_dir() else []
     from ..storage import latest_review_run
     latest_run = latest_review_run(dest)
+    session = {**session_state(dest), "profile": profile(ledger)}
+    brief = session["brief"]
+    plan_dir = dest / "session" / brief["plan"] if brief.get("plan") else None
+    recorded_run = latest_run
+    if plan_dir and latest_run and latest_run.get("jobs_path"):
+        prior_dir = Path(latest_run["jobs_path"]).parent
+        if prior_dir.parent == dest / "session" and prior_dir != plan_dir:
+            latest_run = None
+    step = conversation_step(session, issue_records, spotters, latest_run)
+    missing = [name for name in brief.get("spotters", []) if name not in spotters]
     review = {
+        "session": session,
         "initialized": True,
         "active_version": resolved,
         "canonical": version.get("canonical"),
@@ -351,25 +388,45 @@ def _agent_state() -> dict[str, Any]:
         "issues": issue_counts,
         "runs": {
             "count": len(run_records),
-            "latest": latest_run,
+            "latest": recorded_run,
         },
     }
     actions: list[dict[str, Any]] = []
     blockers: list[dict[str, str]] = []
+    has_headings = not pmap.sections and canonical.is_file() and bool(
+        re.search(r"^#{1,4}\s+.+", canonical.read_text(encoding="utf-8"), re.MULTILINE)
+    )
     if not canonical.is_file():
         phase = "repair"
         blockers.append({"code": "canonical_missing", "message": "The registered canonical manuscript is missing."})
+    elif step and (not has_headings or brief or session["explorations"]):
+        kind, action_id, prompt = step
+        phase = "conversation"
+        actions.append(_agent_action(action_id, prompt, ["katz", "session", "brief"],
+                                     mutates_state=False, requires_user_approval=True, kind=kind))
     elif not pmap.sections:
         phase = "section_mapping"
-        actions.append(_agent_action(
-            "auto_chunk", "Map reviewable manuscript sections", ["katz", "paper", "auto-chunk"], mutates_state=True
-        ))
-    elif issue_counts.get("draft", 0):
+        if not has_headings:
+            actions.append(_agent_action(
+                "discuss_sections", "The paper has no Markdown headings. Agree on section boundaries "
+                "and use katz paper add-sections, or return to discussion.",
+                ["katz", "session", "brief"], kind="discuss", mutates_state=False, requires_user_approval=True))
+        else:
+            actions.append(_agent_action(
+                "auto_chunk", "Map reviewable manuscript sections", ["katz", "paper", "auto-chunk"], mutates_state=True
+            ))
+    elif issue_counts.get("draft", 0) and brief.get("mode") != "report":
         phase = "investigation"
         draft_count = issue_counts["draft"]
         packet_command = ["katz", "issue", "next"]
         purpose = "Get the next complete investigation packet"
-        if draft_count > 5:
+        selected = brief.get("investigate", [])
+        draft_ids = {r["id"] for r in issue_records if r["state"] == "draft"}
+        target = next((i for i in selected if i in draft_ids), None)
+        if target:
+            packet_command += ["--id", target]
+            draft_count = 1
+        elif draft_count > 5:
             packet_command += ["--limit", "10", "--output", "investigation-packet.json"]
             purpose = "Get a bounded batch investigation packet to reduce serial review work"
         actions.append(_agent_action(
@@ -378,7 +435,7 @@ def _agent_state() -> dict[str, Any]:
             packet_command,
             mutates_state=False,
         ))
-    elif issue_counts.get("confirmed", 0) or issue_counts.get("open", 0):
+    elif brief.get("mode") == "report" or issue_counts.get("confirmed", 0) or issue_counts.get("open", 0):
         phase = "reporting"
         report_source = root / "writeup" / "report.md"
         if report_source.is_file():
@@ -416,13 +473,23 @@ def _agent_state() -> dict[str, Any]:
                 mutates_state=False,
             ))
         actions.append(_agent_action("validate", "Validate the completed review ledger", ["katz", "validate"], mutates_state=False))
-    elif not spotters:
+    elif (not spotters or missing) and (not latest_run or latest_run.get("kind") == "spotter_pilot"):
         phase = "review_configuration"
-        catalog_names = sorted(path.stem for path in (root / KATZ_DIR / "spotters").glob("*.md"))
+        catalog_names = sorted(path.stem for path in (ledger / "spotters").glob("*.md"))
         if not catalog_names:
             actions.append(
                 _agent_action("init_spotter_catalog", "Install reusable review procedures", ["katz", "spotter", "init-catalog"], mutates_state=True)
             )
+        elif missing:
+            name = missing[0]
+            if name in catalog_names:
+                actions.append(_agent_action(
+                    "enable_selected_spotter", "Enable a check selected by the researcher",
+                    ["katz", "spotter", "enable", name], mutates_state=True))
+            else:
+                actions.append(_agent_action(
+                    "resolve_spotter", f"Check {name} is missing. Discuss a custom check or revise the selection.",
+                    ["katz", "spotter", "catalog"], kind="ask", mutates_state=False, requires_user_approval=True))
         else:
             actions.extend([
                 _agent_action(
@@ -468,14 +535,16 @@ def _agent_state() -> dict[str, Any]:
             else:
                 from ..edsl_bridge import _plan_path
                 plan = read_json(_plan_path(jobs_path)) if _plan_path(jobs_path).exists() else None
-                models_file = Path(plan["models_path"]) if plan and plan.get("models_path") else root / "models.ep"
+                default_models = jobs_path.parent / "models.ep" if brief else root / "models.ep"
+                models_file = Path(plan["models_path"]) if plan and plan.get("models_path") else default_models
                 embedded_models = bool(plan and plan.get("models_path") is None)
                 if not models_file.exists() and not embedded_models:
                     actions.append(_agent_action(
                         "build_spotter_models",
                         "Create a ModelList with an adequate token budget for free-text spotter runs",
-                        ["katz", "spotter", "models", "--model", "<model-name>",
-                         "--max-tokens", str(SPOTTER_RECOMMENDED_MAX_TOKENS), "--output", "models.ep"],
+                        ["katz", "spotter", "models"]
+                        + [arg for model in brief.get("models") or ["<model-name>"] for arg in ("--model", model)]
+                        + ["--max-tokens", str(SPOTTER_RECOMMENDED_MAX_TOKENS), "--output", str(models_file)],
                         mutates_state=True,
                         reason=(
                             "Free-text verdicts truncate under the provider default and `ep run` "
@@ -498,6 +567,7 @@ def _agent_state() -> dict[str, Any]:
                     requires_network=True,
                     requires_user_approval=True,
                     reason=(
+                        "Inspect Jobs and estimated cost, run ep check and get approval for this exact run. "
                         "Runs every spotter scenario. Use the ModelList from "
                         "`katz spotter models` so free-text answers are not truncated before "
                         "their JSON verdict (which the audit reports as unparseable_answer)."
@@ -514,12 +584,20 @@ def _agent_state() -> dict[str, Any]:
                 and latest_run.get("kind") == "spotter_pilot"
                 and latest_run.get("status") == "audited"
             )
+            filename = "review.jobs.ep" if pilot_succeeded else "pilot.jobs.ep"
+            output = plan_dir / filename if plan_dir else Path("jobs.ep" if pilot_succeeded else filename)
+            package = ["katz", "spotter", "jobs"]
+            if not pilot_succeeded:
+                package.extend(["--pilot", "5"])
+            if brief.get("spotters"):
+                package.extend(["--spotters", ",".join(brief["spotters"])])
+            if brief.get("section") and brief["section"] != "all":
+                package.extend(["--section", brief["section"]])
             actions.append(_agent_action(
                 "build_review_jobs" if pilot_succeeded else "build_pilot_jobs",
                 "Package enabled spotters and manuscript sections"
                 if pilot_succeeded else "Build a five-scenario model compatibility pilot",
-                ["katz", "spotter", "jobs", "--output", "jobs.ep"]
-                if pilot_succeeded else ["katz", "spotter", "jobs", "--pilot", "5", "--output", "pilot.jobs.ep"],
+                package + ["--output", str(output)],
                 mutates_state=True,
             ))
 
@@ -561,7 +639,7 @@ def _agent_state() -> dict[str, Any]:
     return {
         "schema_version": AGENT_API_VERSION,
         "phase": phase,
-        "ready": not blockers,
+        "ready": not blockers and bool(actions) and actions[0]["kind"] == "do",
         "repository": repository,
         "prerequisites": prerequisites,
         "review": review,
@@ -600,6 +678,7 @@ def agent_next() -> None:
         emit_json({
             "schema_version": AGENT_API_VERSION,
             "phase": state.get("phase"),
+            "session": (state.get("review") or {}).get("session"),
             "ready": state.get("ready"),
             "action": actions[0] if actions else None,
             "alternatives": actions[1:],
@@ -611,7 +690,7 @@ def agent_next() -> None:
 
 @agent_app.command("instructions")
 def agent_instructions(
-    target: Optional[str] = typer.Argument(None, help="codex or claude"),
+    target: Optional[str] = typer.Argument(None, help="codex, claude-code or claude"),
     output: Optional[Path] = typer.Option(None, "--output"),
     write: bool = typer.Option(False, "--write", help="Write native AGENTS.md and CLAUDE.md files."),
     content: bool = typer.Option(True, "--content/--no-content", help="Include template Markdown in the JSON response."),
@@ -634,7 +713,7 @@ def agent_instructions(
             return
         assert target is not None
         normalized = target.lower()
-        filenames = {"codex": "AGENTS.md", "claude": "CLAUDE.md"}
+        filenames = {"codex": "AGENTS.md", "claude": "CLAUDE.md", "claude-code": "CLAUDE.md"}
         if normalized not in filenames:
             raise KatzError("Target must be codex or claude", "validation_error", {"target": target})
         template_path = TEMPLATES_DIR / filenames[normalized]

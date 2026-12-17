@@ -105,7 +105,7 @@ def setup_finalizable_review(tmp_path: Path) -> tuple[Path, Path, str]:
         "--id", issue["id"], "--verdict", "confirmed",
         "--notes", "The concern remains after checking the manuscript.",
     )
-    runs = repo / ".katz" / "versions" / commit / "runs"
+    runs = repo / "katz" / "versions" / commit / "runs"
     runs.mkdir(parents=True, exist_ok=True)
     (runs / "complete.json").write_text(json.dumps({
         "schema_version": 1,
@@ -215,7 +215,7 @@ def test_repair_hydrates_locations_and_scaffolding(tmp_path: Path) -> None:
     repo, canonical, commit = setup_repo(tmp_path)
     register_manuscript(repo, canonical)
 
-    dest = repo / ".katz" / "versions" / commit
+    dest = repo / "katz" / "versions" / commit
     issue_dir = dest / "issues" / ("a" * 32)
     (issue_dir / "status").mkdir(parents=True)
     (issue_dir / "issue.json").write_text(json.dumps({
@@ -261,7 +261,7 @@ def test_repair_reports_unrepairable_ranges(tmp_path: Path) -> None:
     repo, canonical, commit = setup_repo(tmp_path)
     register_manuscript(repo, canonical)
 
-    dest = repo / ".katz" / "versions" / commit
+    dest = repo / "katz" / "versions" / commit
     issue_dir = dest / "issues" / ("b" * 32)
     (issue_dir / "status").mkdir(parents=True)
     (issue_dir / "issue.json").write_text(json.dumps({
@@ -319,7 +319,7 @@ def test_issue_update_merges_fields_append_only(tmp_path: Path) -> None:
     assert shown["edits"][0]["reason"] == "typo fix"
 
     # The original record is preserved: issue.json is never rewritten.
-    issue_json = repo / ".katz" / "versions" / commit / "issues" / issue["id"] / "issue.json"
+    issue_json = repo / "katz" / "versions" / commit / "issues" / issue["id"] / "issue.json"
     assert json.loads(issue_json.read_text())["title"] == "Original title"
 
     # State-only updates still work and require no edit event.
@@ -543,7 +543,9 @@ def test_workspace_new_from_source_packages_review(tmp_path: Path) -> None:
         check=True,
     ).stdout)
     assert any("Inspect" in step for step in payload["next_steps"])
-    assert any("ep run jobs.ep" in step for step in payload["next_steps"])
+    assert any("katz next" in step for step in payload["next_steps"])
+    assert not payload["data"]["jobs_ready"]
+    assert not (tmp_path / "ws2" / "jobs.ep").exists()
     assert "never runs models" in payload["data"]["execution_boundary"]
 
 
@@ -622,7 +624,7 @@ def test_register_picks_up_provenance_sidecar_and_auto_chunk_attaches(tmp_path: 
     assert by_id["the-model"]["source_file"] == "sections/model.tex"
 
     version = json.loads(
-        (repo / ".katz" / "versions" / commit / "version.json").read_text()
+        (repo / "katz" / "versions" / commit / "version.json").read_text()
     )
     assert version["source"]["files_collapsed"] == ["main.tex", "sections/model.tex"]
 
@@ -735,7 +737,7 @@ def test_report_finalize_rejects_yaml_title_with_h1(tmp_path: Path) -> None:
 
 def test_report_finalize_marks_partial_evidence_incomplete(tmp_path: Path) -> None:
     repo, report, commit = setup_finalizable_review(tmp_path)
-    run_path = repo / ".katz" / "versions" / commit / "runs" / "complete.json"
+    run_path = repo / "katz" / "versions" / commit / "runs" / "complete.json"
     run = json.loads(run_path.read_text())
     run["status"] = "partial"
     run["skipped"] = 2

@@ -15,10 +15,24 @@ Failures use the same top-level contract:
 
 ---
 
+## Start in a coding agent
+
+```bash
+katz skills show katz-harness
+katz skills search "explain a paper" --snippets
+katz skills show research-session --reference SKILL.md
+katz skills list
+katz skills install --target <skills-directory> [--link | --bind]
+```
+
+The returned `data.files` array contains the requested guidance.
+The entry skill routes the agent to task-specific commands. The original
+`katz guide skills` and `katz guide skill NAME` commands remain available.
+
 ## Top-Level Commands
 
 ```bash
-katz init                             # Initialize .katz/ in current git repo
+katz init                             # Initialize katz/ in current git repo
 katz ventilate <input.md> --output-path <output.md> [--force]
 katz validate [--commit <sha>]        # Validate version integrity
 katz repair [--commit <sha>] [--check]  # Hydrate derived fields, recreate scaffolding
@@ -44,30 +58,59 @@ katz version diff <sha-a> <sha-b> [--limit 200]  # section-aware manuscript diff
 ## `katz workspace` — Standalone Review Workspaces
 
 ```bash
-katz workspace new <dir> \
+katz workspace new <name-or-path> \
   --canonical <prepared.md> \
   [--source <path-or-url>] \
   [--source-format markdown] \
   [--source-method workspace-new]
 
-katz workspace new <dir> \
+katz workspace new <name-or-path> \
   --from <paper.pdf|main.tex|draft.md> \
   [--backend auto|marker|pymupdf] \
-  [--model <model-name>]
+  [--package] [--model <model-name>]
 ```
 
 With `--canonical`: creates the directory, initializes git, copies the
 prepared Markdown (plus a local `--source` file and sibling images), commits
-the bundle, initializes `.katz/`, and registers the commit as the first
+the bundle, initializes `katz/`, and registers the commit as the first
 active version.
 
-With `--from`: additionally converts PDF/LaTeX sources first (`paper prepare`),
-ventilates, then after registration maps sections, enables the recommended
-spotters, and builds `jobs.ep` (plus `models.ep` when `--model` is given).
-Each composed step's envelope is recorded under `steps`; failures are recorded
-and dependent steps skipped rather than aborting the created workspace. The
-command never executes model calls — it stops at the `ep run` boundary, and
-its `next_steps` require inspecting the converted manuscript first.
+With `--from`, Katz prepares Markdown and maps sections before pausing for
+discussion. Add `--package` for automatic default checks and Jobs, or `--model`
+to also create a ModelList. Inspect conversions before reviewing.
+
+A bare name goes under `papers/`, or directly in the current directory if it
+is already named `papers`. An absolute path or path with a parent such as
+`reviews/demo` keeps that location. Use `katz workspace list [directory]` to
+find existing workspaces. Each paper has independent Git history.
+
+## Research sessions
+
+```bash
+katz session brief --history
+katz session profile --expertise "Applied economics" --model-count 2
+katz session set --mode discuss --goal "Explain the design"
+katz session explore "Could attrition explain the result?"
+katz session explore "Which workers leave?" --parent <id>
+katz session update <id> --state parked --note "Need the appendix"
+katz session survey --topic "How stable is the sample?"
+katz session answer <survey-id> --input answers.json
+katz session set --mode review --spotter causal_language --model test
+katz session set --investigate <issue-id>
+katz issue next --id <issue-id>
+katz session set --mode pause
+```
+
+For survey answers, use one JSON object with the six question names. Use
+the option labels returned by the survey, including strings for model counts.
+
+```json
+{"goal":"Assess the design","focus":["How stable is the sample?"],"avoid":"Style","mode":"review","model_count":"2","deliverable":"Short memo"}
+```
+
+Run `katz docs show workflow` for the conversation protocol. Action consumers
+with a cached strict schema should refresh `katz agent schema action` for
+the optional `kind` field. Older actions without it mean `do`.
 
 ---
 
@@ -338,7 +381,7 @@ katz report review-ingest --results report-review.results.ep \
   --report writeup/report.md --output analysis/report-review.json [--limit 50]
 
 katz report generate \
-  [--output .katz/review.html] \
+  [--output katz/review.html] \
   [--commit <sha>]
 
 katz report finalize \

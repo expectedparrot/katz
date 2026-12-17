@@ -1,4 +1,352 @@
-# katz
+# Katz
+
+Read a research paper with your coding agent. Ask it to explain an equation,
+trace a claim to the analysis code, or plan a referee review. Katz remembers
+your questions, decisions and evidence so you can pick up in another session.
+
+## Start in your coding agent
+
+Choose your agent below. Paste the prompt into an open conversation, or run
+the terminal command in the folder where you keep papers. The terminal
+commands set up Katz and open an already installed agent.
+
+<details>
+<summary>Claude Code</summary>
+
+Paste into Claude Code
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for Claude Code with `claude-code --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- claude-code --launch
+```
+
+</details>
+
+<details>
+<summary>Codex</summary>
+
+Paste into Codex
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for Codex with `codex --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- codex --launch
+```
+
+</details>
+
+<details>
+<summary>GitHub Copilot CLI</summary>
+
+Paste into GitHub Copilot CLI
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for GitHub Copilot CLI with `copilot --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- copilot --launch
+```
+
+</details>
+
+<details>
+<summary>Cursor</summary>
+
+Paste into Cursor
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for Cursor with `cursor --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- cursor --launch
+```
+
+</details>
+
+<details>
+<summary>OpenCode</summary>
+
+Paste into OpenCode
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for OpenCode with `opencode --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- opencode --launch
+```
+
+</details>
+
+<details>
+<summary>Pi</summary>
+
+Paste into Pi
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for Pi with `pi --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- pi --launch
+```
+
+</details>
+
+<details>
+<summary>Google Antigravity CLI</summary>
+
+Paste into Google Antigravity CLI
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for Google Antigravity CLI with `antigravity --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- antigravity --launch
+```
+
+</details>
+
+<details>
+<summary>Vercel fx</summary>
+
+Paste into Vercel fx
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for Vercel fx with `fx --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- fx --launch
+```
+
+</details>
+
+<details>
+<summary>Meta Muse Code</summary>
+
+Paste into Meta Muse Code
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for Meta Muse Code with `muse --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- muse --launch
+```
+
+</details>
+
+<details>
+<summary>Mistral Vibe</summary>
+
+Paste into Mistral Vibe
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for Mistral Vibe with `vibe --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- vibe --launch
+```
+
+</details>
+
+<details>
+<summary>Amp</summary>
+
+Paste into Amp
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for Amp with `amp --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- amp --launch
+```
+
+</details>
+
+<details>
+<summary>Kiro CLI</summary>
+
+Paste into Kiro CLI
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for Kiro CLI with `kiro --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- kiro --launch
+```
+
+</details>
+
+<details>
+<summary>Cline</summary>
+
+Paste into Cline
+
+```text
+Run `katz skills show katz-harness` and follow its guidance.
+If Katz or the skill is missing, use
+https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/README.md
+to set up Katz for Cline with `cline --setup user`.
+Stay in this conversation. Help me start or resume a paper discussion.
+```
+
+From a terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- cline --launch
+```
+
+</details>
+
+[Setup options and local checkout instructions](harnesses/README.md) ·
+[Agent guide](src/katz/skills/katz-harness/SKILL.md)
+
+Try a request like this one.
+
+> Read draft.pdf. Explain how the authors identify the effect, then walk
+> me through Table 3. I’m worried about attrition. Let's discuss that
+> before deciding whether to run any additional checks.
+
+Katz can work locally without an Expected Parrot login. Model reviews use
+a separate EDSL execution step with explicit approval. Setup leaves the
+paper and any existing agent instructions alone.
+
+## Start a conversation about a paper
+
+Give your coding agent a paper and a question. For example, “Explain how
+the authors identify the effect. I’m worried about attrition. Let’s talk
+through that before deciding whether to run a review.”
+
+```bash
+uv tool install paper2md      # Once, for PDFs
+katz workspace new rollout --from paper.pdf
+cd papers/rollout
+katz next
+```
+
+Each paper gets a standalone Git repository. Its original source, prepared
+Markdown and visible review ledger live in `source/`, `paper/` and `katz/`.
+Inspect extracted tables, equations and figures against the PDF. Markdown
+and LaTeX inputs work too. From the collection, run `katz workspace list`.
+In an existing paper repository, use `katz init` and `katz paper register`.
+Katz continues using old `.katz/` ledgers in place.
+
+The coding agent reads the paper and offers directions. Katz remembers
+decisions and open questions across sessions. An explanation or a research
+question can be the entire task.
+
+```bash
+katz session set --mode discuss --goal "Understand identification" \
+  --focus "Attrition" --avoid "Copyediting"
+katz session explore "Who leaves the sample after treatment?"
+katz session brief
+```
+
+Switch to `--mode review` to choose checks, sections and models together.
+Use `--mode auto` to delegate the review, `--mode pause` to stop or
+`--mode report` to request a referee report. For complex preferences,
+`katz session survey` creates a local EDSL survey from section titles and
+optional topics. The [conversation guide](src/katz/docs_content/workflow.md)
+describes the handoffs and [CLI reference](src/katz/docs_content/cli-reference.md)
+shows how to record answers.
+
+Paper decisions and explorations stay with each manuscript version. Only
+preferences explicitly saved with `katz session profile` are shared across
+sibling papers, under `papers/researcher/preferences/`. For repositories
+outside a `papers/` collection, that profile stays in the paper’s ledger.
+Keep these records private.
+
+For the previous automatic setup, add `--package` to `workspace new --from`
+or supply `--model NAME` to package both Jobs and a ModelList. A bare name
+now goes under `papers/`. To specify another location, use an absolute path
+or a path with a parent directory. Model execution stays external.
+
+## What Katz tracks
 
 Katz is a command-line tool that stores manuscript-review state in a
 repository-local ledger. It registers a canonical manuscript at a Git commit,
@@ -43,100 +391,6 @@ Katz's evidence-linked academic referee workflow.
 
 ![An economist parrot reviewing a manuscript beside mathematical notation and books](docs/katz-economist-parrot.png)
 
-## Quick start: from a PDF to a review report
-
-Someone sent you a PDF and you need to review it. After [installing Katz and
-`ep`](#install-and-verify):
-
-```bash
-uv tool install paper2md      # PDF -> Markdown extraction, once
-katz workspace new pdf-review --from paper.pdf --model gpt-4.1-mini
-```
-
-That one command converts the PDF, ventilates the Markdown, builds a Git
-workspace, registers the manuscript, maps its sections, enables the
-recommended review spotters, and packages the model review as `jobs.ep` +
-`models.ep` — recording every step in its response, then stopping at the two
-decisions that stay yours:
-
-```bash
-# 1. Inspect pdf-review/paper/paper_ventilated.md against the PDF
-#    (reading order, tables, equations, figures — extraction is lossy).
-cd pdf-review
-# 2. Authorize the model run (`ep auth login` once beforehand).
-ep run jobs.ep --model_list models.ep --output results.ep
-katz results audit results.ep --jobs jobs.ep
-katz ingest results.ep --apply
-katz next
-```
-
-Investigate the draft findings, author `writeup/report.md`, then run `katz validate`
-and `katz report finalize --report writeup/report.md`. The generated report links every finding to the exact passage that triggered
-it ([example report](https://expectedparrot.github.io/katz/investigated-review.html)).
-`--from` also accepts LaTeX and Markdown sources; inside an existing paper
-repository, use `katz init` + `katz paper register` instead. The
-[worked tutorial](https://expectedparrot.github.io/katz/) explains every step
-and artifact behind the shortcut.
-
-## Copy and paste into a coding agent
-
-```text
-Set up Katz and help me complete a version-aware review of the manuscript in
-this repository, ending with an evidence-linked report.
-
-Install `uv` if it is not already available:
-
-python -m pip install --user --upgrade uv
-
-Use `uv` to install Katz in an isolated Python 3.11+ tool environment. Include
-EDSL's `ep` executable in the same environment:
-
-uv tool install --python 3.11 --upgrade --force \
-  --with-executables-from edsl \
-  "katz @ git+https://github.com/expectedparrot/katz.git@main"
-
-Verify the installed package, capabilities, and both executable interfaces:
-
-katz version
-katz capabilities
-katz --help
-ep --help
-
-Stop if Katz resolves to an unexpected Python environment or the required
-capabilities are absent. Let EDSL own Expected Parrot authentication and local
-profile setup:
-
-ep auth login
-ep profiles current
-ep check
-
-If an existing redacted profile reports valid authentication, do not log in
-again. Never print or inspect the underlying key value.
-
-Use Katz's CLI as the workflow source of truth:
-
-katz guide
-katz next
-
-Run `katz next` again after every material stage and follow its recommendation.
-Confirm an ambiguous manuscript choice before registration. Prepare PDF or
-LaTeX sources as canonical Markdown and preserve their source provenance.
-
-Katz may construct and verify `.jobs.ep` artifacts, but model execution belongs
-to an explicit external `ep run`. Inspect the jobs and estimated cost, run
-`ep check`, and stop for my approval before choosing a paid model or launching
-paid inference unless I already authorized it.
-
-Never print, copy, serialize, or commit credentials. Preserve the canonical
-manuscript, resolved review configuration, prompts, Jobs, every Results and
-retry object, registrations, audit diagnostics, issue history, and final
-report. Never silently normalize, replace, delete, or describe incomplete
-results as complete.
-
-Continue until the review and report are complete or my input or approval is
-required.
-```
-
 <!-- id: katz/katz -->
 
 The [complete worked tutorial](https://expectedparrot.github.io/katz/) follows
@@ -164,7 +418,7 @@ python -m pip install -e '.[test]'
 pytest -q
 ```
 
-EDSL owns Expected Parrot authentication. Keep `.env` and `.edsl/profiles/`
+For cloud work only, EDSL owns Expected Parrot authentication. Keep `.env` and `.edsl/profiles/`
 private:
 
 ```bash

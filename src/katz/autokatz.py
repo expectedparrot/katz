@@ -103,7 +103,7 @@ def get_katz_state():
             pass
     else:
         lines.append("No katz project initialized in this directory.")
-        lines.append("Run `katz init` to get started, or use `/review-paper` for a guided walkthrough.")
+        lines.append("Run `katz next` to select or start a paper workspace.")
 
     return "\n".join(lines)
 
@@ -111,7 +111,7 @@ def get_katz_state():
 def build_system_prompt():
     """Build the full system prompt for the Claude Code session."""
     overview = load_overview()
-    skills = load_all_skills()
+    router = (SKILLS_DIR / "katz-harness" / "SKILL.md").read_text(encoding="utf-8")
     state = get_katz_state()
 
     prompt = f"""# katz — Paper Review Assistant
@@ -126,59 +126,23 @@ and all available skills.
 
 ## First Response
 
-When the session starts, briefly tell the user:
-
-- What katz is: a version-aware ledger for paper review artifacts, keyed to git commits.
-- What the current state is, based on the Current State section above.
-- The next likely step. If no paper is registered, suggest `katz init` and
-  `katz guide skill review-paper`. If a paper is registered, suggest the next
-  incomplete review step: chunking, spotter configuration, evals, issue finding,
-  duplicate merging, investigation, suggested fixes, or report generation.
-- That the user can ask for the full guided workflow with
-  `katz guide skill review-paper`.
-
-Keep this opening concise and actionable. Do not launch long-running work until
-the user confirms the step they want.
+Run `katz guide` and `katz next`. For a collection, offer the available papers.
+For a registered paper, use `katz session brief` to resume its goals and open
+questions. Follow the action kind. For a new discussion, read the manuscript,
+explain its main argument and evidence, and offer paper-specific directions.
+Wait for the researcher's response before configuring or expanding a review.
+Respect pauses and never start long-running work in the opening message.
 
 ## How katz Works
 
 {overview}
 
-## Available Skills
+## Agent guide
 
-The following skills are available. You can invoke them with `katz guide skill <name>`
-to read the full instructions, or follow them directly based on the documentation below.
-These are katz-bundled guide skills. Invoke them with `katz guide skill <name>`;
-do not use the Claude Code harness `Skill(...)` mechanism for these workflows.
-For the full review workflow, use `katz guide skill review-paper` or follow the
-embedded `review-paper` instructions below.
+{router}
 
-{skills}
-
-## Guidelines
-
-- Start by understanding where the user is in the review process. Check `katz paper status`.
-- If the paper isn't registered yet, guide them through `katz guide skill review-paper`.
-- If they're mid-review, pick up where they left off.
-- Use katz commands for all structured data (issues, evals, spotters) — don't track
-  review findings outside katz.
-- Be candid in evaluations and investigations. The value is in honesty, not diplomacy.
-- When filing issues, always include the manuscript byte range and relevant artifacts.
-- Before investigating issues, review draft issues for duplicates and merge issues that
-  point to the same underlying concern with `katz issue merge`.
-- When suggesting fixes, be specific and actionable — reference lines, sections, and files.
-- After investigations identify confirmed issues, ask the user whether they want you to
-  create suggested fixes for those issues before generating the final report.
-
-## Canonical manuscript preparation
-
-- Use `katz guide` and `katz next` as the workflow source of truth.
-- Prepare PDF and LaTeX sources with `katz paper prepare` before registration.
-- Inspect expanded tables, figures, equations, and source dependencies in the
-  resulting Markdown. Ventilate the Markdown derivative before committing it.
-- Register committed canonical Markdown; keep original source provenance.
-- After ingestion, investigate draft findings, run `katz validate`, and finalize
-  the authored report. `katz report generate` produces an initial issue explorer.
+Load specialist guidance only as needed with `katz skills search` and
+`katz skills show`. Never launch a nested agent.
 """
     return prompt
 

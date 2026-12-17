@@ -1252,7 +1252,7 @@ document.getElementById('manuscript-pane').addEventListener('click', function(e)
 
 
 def main():
-    output = sys.argv[1] if len(sys.argv) > 1 else ".katz/review.html"
+    output = sys.argv[1] if len(sys.argv) > 1 else str(katz_root() / "review.html")
 
     data = collect_report_data()
     html = build_html(**data)

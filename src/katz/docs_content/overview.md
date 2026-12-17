@@ -38,7 +38,7 @@ scope: section
 Look for conclusions stronger than the evidence supports...
 ```
 
-The **spotter catalog** (`.katz/spotters/`) is shared across versions. Run
+The **spotter catalog** (`katz/spotters/`) is shared across versions. Run
 `katz spotter init-catalog` to populate it with built-in spotters, then
 `katz spotter enable <name>` to activate specific spotters for the current version.
 
@@ -66,14 +66,14 @@ to locate text by byte offset.
 ### Versions
 
 A version is a registered git commit. All artifacts (issues, spotters, paper map) are
-keyed to a specific commit SHA. The active version is stored in `.katz/ACTIVE_VERSION`.
+keyed to a specific commit SHA. The active version is stored in `katz/ACTIVE_VERSION`.
 
 ---
 
 ## Storage Layout
 
 ```
-.katz/
+katz/
   ACTIVE_VERSION              # current commit SHA (40 hex chars)
   spotters/                   # spotter catalog (shared across versions)
     overclaiming.md
@@ -83,6 +83,10 @@ keyed to a specific commit SHA. The active version is stored in `.katz/ACTIVE_VE
   versions/
     {commit}/
       version.json            # registration metadata
+      session/
+        events/               # decisions, questions and follow-up notes
+        surveys/              # local preference surveys
+        review-<id>/          # scoped pilot, model list and full review artifacts
       paper/
         manuscript.md         # canonical manuscript (one sentence per line)
       paper_map.jsonl         # header + sections + sentences
@@ -126,7 +130,7 @@ from `error`. Exit code 1 on error, 0 on success.
 ## Quick Command Reference
 
 ```bash
-katz init                             # initialize .katz/
+katz init                             # initialize katz/
 katz paper register --canonical <f>  # register a paper
 katz paper auto-chunk                 # detect sections
 katz paper status                     # check registration

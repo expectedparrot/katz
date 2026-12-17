@@ -45,9 +45,9 @@ def extract_figure_context(manuscript_text, img_filename):
     return "\n".join(context_lines).strip()
 
 
-def load_figures(commit):
+def load_figures(version_dir):
     """Load figure images and their manuscript context."""
-    paper_dir = Path(f".katz/versions/{commit}/paper")
+    paper_dir = Path(version_dir) / "paper"
     manuscript = (paper_dir / "manuscript.md").read_text(encoding="utf-8")
 
     image_exts = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
@@ -153,7 +153,7 @@ def main():
 
     status = run_katz("paper", "status")
     commit = status["commit"]
-    figures = load_figures(commit)
+    figures = load_figures(status["version_dir"])
 
     if not figures:
         print("No figures found in paper directory.")

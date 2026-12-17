@@ -2,6 +2,22 @@
 
 katz is a version-aware ledger for paper review artifacts. It stores manuscripts, issues, investigations, and spotters keyed to git commits.
 
+## Research conversations
+
+Follow `katz next` in the selected paper workspace. For `ask` and `discuss`,
+read the context command, talk to the researcher and save their decision.
+A context command alone cannot advance a conversation. Check the approval,
+network and mutation flags for `do` actions.
+
+Use `katz session brief` to resume. Explain the paper and offer specific
+questions before proposing checks. Save goals with `katz session set` and
+follow-ups with `katz session explore`. Use `katz session profile` only for
+preferences the researcher wants shared across papers. Discuss consequential
+drafts before investigation. Respect pauses and only produce requested outputs.
+
+See `katz docs show workflow` for survey answers, review modes and examples.
+Read the active version directory from `katz paper status` for legacy ledgers.
+
 ## Agent entry point
 
 ```bash
@@ -27,7 +43,7 @@ requirements. Codex and Claude Code instruction templates are available through
 
 ## Key concepts
 
-- **Spotter catalog** (`.katz/spotters/`): Available review criteria, shared across versions. Initialize with `katz spotter init-catalog`.
+- **Spotter catalog** (`katz/spotters/`): Available review criteria, shared across versions. Initialize with `katz spotter init-catalog`.
 - **Enabled spotters** (per-version): Subset of the catalog selected for this review. Enable with `katz spotter enable <name>`.
 - **Spotter scopes**: `section` spotters run on one section at a time (parallelizable). `holistic` spotters need the full manuscript.
 - **Issues** use a directory-per-issue layout with append-only `status/` and `investigations/` subdirectories. State is never overwritten.

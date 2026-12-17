@@ -1,19 +1,59 @@
 # Review Workflow
 
-katz reviews follow a linear phase sequence. The current phase is inferred from
-disk artifacts — run `katz status` or `katz paper status` to check.
+## Research conversations
+
+Run `katz guide` and `katz next` in the paper workspace. Use `katz workspace list`
+from the collection to find a paper. A bare workspace name creates a separate
+Git repository in `papers/NAME/`. Explicit paths with a parent are used as given.
+New ledgers live in `katz/`. Existing `.katz/` ledgers stay in place. Use
+`katz paper status` for the actual version directory.
+
+For an `ask` or `discuss` action, run its read-only context command, then
+speak with the researcher. Avoid repeating questions they already answered.
+Do not run a loop of context commands. For a `do` action, check the mutation,
+network and approval flags. A plan or preference never authorizes payment.
+
+- Start with `katz session brief`. Read the canonical manuscript beyond the
+  opening excerpt. Explain the main claim, how the evidence supports it and
+  a specific uncertainty. Offer two questions grounded in the paper. Ask what
+  would be useful. Explaining an estimator or following one idea can be enough.
+- Record the answer with `katz session set`. Use `--mode discuss` for conversation,
+  `review` for a review with checkpoints, `auto` for delegated review, `pause`
+  to stop, or `report` for an explicitly requested referee report. Keep private
+  preferences out of external prompts. Only update `katz session profile` when
+  the researcher wants defaults shared with other papers.
+- Use `katz session explore QUESTION` to start an inquiry. Add `--parent ID`
+  for a follow-up or `--issue ID` to link a finding. Save evidence and conclusions
+  with `katz session update ID --note TEXT --state done`. Use `parked` or `active`
+  to set a question aside or revisit it. A note never changes an issue verdict.
+- Offer `katz session survey --topic QUESTION` when priorities are complex.
+  Repeat `--topic` for manuscript-specific choices. Ask the researcher the
+  returned questions and record their answers using `katz session answer ID
+  --input answers.json`. Never simulate their answers.
+- For a review, translate priorities into checks. Show the reasoning, which
+  sections each check covers, and the tradeoff between model count and cost.
+  Record the selected names using repeated `--spotter` and `--model` options.
+  Free-text focus guides the conversation. Explicit selections drive packaging.
+  Inspect Jobs and estimated cost, run `ep check`, and obtain approval before
+  any paid execution. Audit every result against the originating Jobs.
+- After ingestion, summarize related drafts and surprises. Let the researcher
+  choose which to investigate with `katz session set --investigate ID` (repeat
+  or use `all`). Leave other drafts intact. Offer further exploration, an
+  agreed deliverable, or a pause. Only finalize a report when requested.
+
+The steps below describe an optional full review.
 
 ---
 
 ## Phase 0: Initialization
 
-**Goal:** Set up `.katz/` in the git repo where the paper lives.
+**Goal:** Set up `katz/` in the git repo where the paper lives.
 
 ```bash
 katz init
 ```
 
-**Artifacts created:** `.katz/versions/`
+**Artifacts created:** `katz/versions/`
 
 **What can go wrong:**
 - Not in a git repo → `katz requires an existing git repository`
@@ -40,10 +80,10 @@ The manuscript should be in **ventilated prose** (one sentence per line). This i
 how issue locations stay precise: each byte range maps to a readable sentence.
 
 **Artifacts created:**
-- `.katz/versions/{commit}/version.json`
-- `.katz/versions/{commit}/paper/manuscript.md`
-- `.katz/versions/{commit}/paper_map.jsonl` (header + sentence records)
-- `.katz/ACTIVE_VERSION` (set to current git HEAD)
+- `katz/versions/{commit}/version.json`
+- `katz/versions/{commit}/paper/manuscript.md`
+- `katz/versions/{commit}/paper_map.jsonl` (header + sentence records)
+- `katz/ACTIVE_VERSION` (set to current git HEAD)
 
 **Check:** `katz paper status` → `"valid": true`, `"sections": 0`
 
@@ -106,7 +146,7 @@ katz spotter add --name "sutva_violations" \
 - `narrative_consistency` — story across sections doesn't cohere (holistic)
 - `introduction_flow` — introduction structure problems (holistic)
 
-**Artifacts created:** `.katz/versions/{commit}/spotters/*.md`
+**Artifacts created:** `katz/versions/{commit}/spotters/*.md`
 
 **Check:** `katz spotter list` → list of enabled spotters with scopes
 
@@ -142,7 +182,7 @@ katz issue list --state draft      # see what was filed
 
 **Expected volume:** 150–300 draft issues for a typical paper with 8 spotters.
 
-**Artifacts created:** `.katz/versions/{commit}/issues/*/`
+**Artifacts created:** `katz/versions/{commit}/issues/*/`
 
 ---
 

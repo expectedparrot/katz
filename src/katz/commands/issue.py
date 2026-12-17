@@ -783,6 +783,7 @@ def issue_list(
 
 @issue_app.command("next")
 def issue_next(
+    issue_id: Optional[str] = typer.Option(None, "--id", help="Target one chosen issue ID or prefix."),
     state: str = typer.Option("draft", "--state"),
     context_lines: int = typer.Option(3, "--context-lines", min=0, max=20),
     view: str = typer.Option("full", "--view", help="full or compact"),
@@ -799,7 +800,12 @@ def issue_next(
         resolved, dest, _, pmap, canonical = load_version(commit)
         candidates: list[tuple[str, Path]] = []
         issues_dir = dest / "issues"
-        if issues_dir.is_dir():
+        if issue_id:
+            _, chosen = _issue_dir_for_id(dest, issue_id)
+            record = _load_issue(chosen)
+            if record.get("state") == state:
+                candidates.append((str(record.get("created_at", "")), chosen))
+        elif issues_dir.is_dir():
             for path in sorted(issues_dir.glob("*/issue.json")):
                 record = _load_issue(path.parent)
                 if record.get("state") == state:

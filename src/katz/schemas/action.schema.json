@@ -13,6 +13,7 @@
   ],
   "properties": {
     "id": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["do", "ask", "discuss"]},
     "purpose": {"type": "string", "minLength": 1},
     "command": {
       "type": "array",

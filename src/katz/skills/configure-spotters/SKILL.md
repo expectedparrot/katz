@@ -29,7 +29,7 @@ Run `katz spotter catalog`. If empty, initialize it:
 katz spotter init-catalog 
 ```
 
-This populates `.katz/spotters/` (the repo-level catalog) with 13 default spotters. This does NOT enable any of them for the current paper.
+This populates `katz/spotters/` (the repo-level catalog) with 13 default spotters. This does NOT enable any of them for the current paper.
 
 ### 2. Read the paper
 
@@ -39,7 +39,7 @@ Read the abstract and introduction from the canonical manuscript to understand:
 - **Claims made**: causal, correlational, descriptive, predictive
 - **Scope of contribution**: advancing theory, documenting a new fact, demonstrating a method, policy evaluation
 
-Use `katz paper section <id>` and read the relevant lines from `.katz/versions/<commit>/paper/manuscript.md`.
+Use `katz paper section <id>` and read the relevant lines from `katz/versions/<commit>/paper/manuscript.md`.
 
 ### 3. Browse the catalog and enable what applies
 
@@ -61,7 +61,7 @@ Use judgment. For example:
 - A pure theory paper doesn't need `statistical_errors`, `methodology_concerns`, or `results_interpretation`
 - A descriptive/stylized-facts paper doesn't need `causal_language`
 - `overclaiming`, `logical_gaps`, `unclear_writing`, `internal_contradictions`, and `narrative_consistency` apply to nearly all papers
-- When in doubt, enable more rather than fewer — the investigation phase filters out false positives. The cost of a missed real issue is higher than the cost of investigating a few extra false positives.
+- Use the scope recorded in `katz session brief`. Discuss tradeoffs before expanding the review. Only enable checks within the agreed scope.
 
 ### 4. Add paper-specific custom spotters
 

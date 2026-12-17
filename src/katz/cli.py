@@ -32,6 +32,9 @@ from .commands.agent import (  # noqa: F401  (re-exported for compatibility)
     agent_schema,
     agent_status,
 )
+from .commands.benchmark import benchmark_app
+from .commands.session import session_app
+from .commands.skills import skills_app
 from .commands.docs import (  # noqa: F401  (re-exported for compatibility)
     _load_docs_module,
     docs_app,
@@ -174,6 +177,7 @@ from .assets import (  # noqa: F401  (re-exported for compatibility)
 )
 from .storage import (  # noqa: F401  (re-exported for compatibility)
     KATZ_DIR,
+    initialize_ledger,
     ACTIVE_VERSION,
     PaperMap,
     read_json,
@@ -276,7 +280,8 @@ app.add_typer(agent_app, name="agent")
 app.add_typer(results_app, name="results")
 app.add_typer(version_app, name="version")
 app.add_typer(workspace_app, name="workspace")
-from .commands.benchmark import benchmark_app
+app.add_typer(session_app, name="session")
+app.add_typer(skills_app, name="skills")
 app.add_typer(benchmark_app, name="benchmark")
 
 
@@ -314,14 +319,14 @@ def output_options(
 
 @app.command()
 def init() -> None:
-    """Initialize .katz in the current git repository."""
+    """Initialize katz/ in this paper repository or reuse its existing ledger."""
     try:
-        root = repo_root() / KATZ_DIR
-        (root / "versions").mkdir(parents=True, exist_ok=True)
+        root = initialize_ledger()
         result = {
             "initialized": True,
             "path": str(root),
-            "active_version": None,
+            "paper": root.parent.name,
+            "active_version": active_commit() if (root / ACTIVE_VERSION).is_file() else None,
         }
         emit_json(result)
     except KatzError as exc:
@@ -389,7 +394,7 @@ def ventilate(
 
 @app.command("next")
 def next_command() -> None:
-    """Inspect preserved artifacts and return the next review action."""
+    """Resume the current conversation or return the next review action."""
     agent_next()
 
 
@@ -405,13 +410,16 @@ def capabilities() -> None:
                 "katz agent bootstrap", "katz agent status", "katz agent next",
                 "katz agent instructions --write", "katz agent instructions codex",
                 "katz agent instructions claude", "katz agent schema NAME",
+                "katz skills show katz-harness", "katz skills search QUERY --snippets", "katz skills install --target DIRECTORY",
+                "katz workspace new", "katz workspace list", "katz session brief", "katz session profile",
+                "katz session set", "katz session explore", "katz session update", "katz session survey", "katz session answer",
                 "katz capabilities", "katz ingest PATH", "katz issue next",
                 "katz results audit RESULTS --jobs JOBS", "katz results failures RESULTS",
                 "katz issue clusters", "katz issue investigate-batch --input VERDICTS",
                 "katz report finalize --report REPORT",
             ],
             "action_fields": [
-                "id", "purpose", "command", "mutates_state", "requires_network",
+                "id", "kind", "purpose", "command", "mutates_state", "requires_network",
                 "requires_user_approval", "reason",
             ],
         },

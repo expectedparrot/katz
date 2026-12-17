@@ -51,7 +51,7 @@ If the criterion has a `scope` (e.g., `abstract`, `introduction`), read that sec
 katz paper section <scope>
 ```
 
-Then read the corresponding lines from `.katz/versions/<commit>/paper/manuscript.md`.
+Then read the corresponding lines from `katz/versions/<commit>/paper/manuscript.md`.
 
 If the criterion has no scope, read whatever parts of the manuscript are relevant to the question. For paper-level questions (contribution, positioning in literature), you may need to read the introduction, discussion, and conclusion.
 

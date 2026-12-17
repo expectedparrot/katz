@@ -74,7 +74,7 @@ def _enabled_spotter_definitions(dest: Path, requested_csv: Optional[str]) -> li
 def spotter_init_catalog(
     preset: str = typer.Option("default", "--preset"),
 ) -> None:
-    """Populate the spotter catalog (.katz/spotters/) from a preset. Skips existing."""
+    """Populate the spotter catalog for this paper from a preset. Skips existing."""
     try:
         names = _load_collection("spotters", preset)
         ensure_initialized()
@@ -105,7 +105,7 @@ def spotter_init_catalog(
 def spotter_catalog(
     scope: Optional[str] = typer.Option(None, "--scope"),
 ) -> None:
-    """List available spotters in the catalog (.katz/spotters/)."""
+    """List available spotters in the catalog for this paper."""
     try:
         ensure_initialized()
         catalog_dir = katz_root() / "spotters"

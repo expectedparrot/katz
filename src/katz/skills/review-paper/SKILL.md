@@ -15,7 +15,23 @@ Orchestrates a full paper review using katz. Start here.
 /review-paper
 ```
 
-## Workflow
+## Research conversations
+
+Follow `katz next` in the selected paper workspace. For `ask` and `discuss`,
+read the context command, talk to the researcher and save their decision.
+A context command alone cannot advance a conversation. Check the approval,
+network and mutation flags for `do` actions.
+
+Use `katz session brief` to resume. Explain the paper and offer specific
+questions before proposing checks. Save goals with `katz session set` and
+follow-ups with `katz session explore`. Use `katz session profile` only for
+preferences the researcher wants shared across papers. Discuss consequential
+drafts before investigation. Respect pauses and only produce requested outputs.
+
+See `katz docs show workflow` for survey answers, review modes and examples.
+Read the active version directory from `katz paper status` for legacy ledgers.
+
+## Optional full review
 
 Begin with the read-only agent contract:
 
@@ -31,7 +47,7 @@ step-by-step procedure below explains the judgment behind that state machine.
 
 Run `katz guide overview` for additional background.
 
-Then follow the typical workflow. At each step, **check prerequisites before proceeding** — if a step is already done, skip it.
+Follow the remaining steps only within the agreed review scope. At each step, **check prerequisites before proceeding** — if a step is already done, skip it.
 
 ### 1. Register the paper
 
@@ -72,52 +88,20 @@ katz eval enable design_matches_claims
 
 Follow: `katz guide skill eval-paper` — read the paper and write narrative responses for each criterion.
 
-### 5. Find issues
+### 5. Run the agreed checks
 
-Build and run the review as portable EDSL objects:
+Use the exact pilot command returned by `katz next`. Preserve the ModelList,
+register the plan, inspect Jobs, check the estimate and run `ep check`.
+Only use an external `ep run` after approval for this scope and cost.
+Audit pilot Results with `katz results audit RESULTS --jobs JOBS` before a
+large run. Repeat the checks for the full review. Keep separate run paths.
+Audit every Results file against its exact Jobs. Preview `katz ingest RESULTS`
+and inspect the returned contract before applying. Preserve incomplete runs,
+retries and merge provenance. Never count missing responses as negatives.
 
-```bash
-katz spotter jobs --output jobs.ep
-ep run jobs.ep --model <model-name> --output results.ep
-katz spotter ingest results.ep
-```
-
-`katz spotter jobs` does not choose a model or run a script. It serializes the
-enabled spotters, paper sections, manuscript context, and Katz provenance into
-a standard EDSL `Jobs` object. `ep run` executes that object; Katz then verifies
-the returned quotations before filing draft issues.
-
-For an unusually long remote interview, set the interview deadline explicitly:
-
-```bash
-ep run jobs.ep \
-  --model <model-name> \
-  --task-timeout 900 \
-  --output results.ep
-```
-
-`--task-timeout` is the maximum runtime for each remotely executed interview.
-It is different from `--timeout`, which only limits local status polling when
-`--background --wait` is used.
-
-### Optional: one whole-paper expert review
-
-Use a frontier model when the review requires reconciling claims across
-sections or inspecting figures with the complete manuscript in context:
-
-```bash
-katz paper review-jobs --output one-shot-review.jobs.ep
-ep run one-shot-review.jobs.ep \
-  --model_list frontier-max.json \
-  --task-timeout 900 \
-  --fresh \
-  --output one-shot-review-results.ep
-```
-
-The returned referee report is preserved in EDSL Results. An agent should
-ground each actionable concern with `katz paper find` and file it with
-`katz issue write`; the coherent report is not automatically treated as a list
-of verified issues.
+For a whole-paper assessment including figures, use `katz paper review-jobs`
+and inspect attached files before seeking approval. Ground actionable
+comments against exact manuscript passages before recording draft issues.
 
 ### Optional: ingest a human journal review
 
@@ -130,10 +114,7 @@ katz review add reviews/reviewer-2.md \
   --venue "Journal name" \
   --round R1
 katz review jobs <review-id> --output journal-review.jobs.ep
-ep run journal-review.jobs.ep \
-  --model <model-name> \
-  --task-timeout 900 \
-  --output journal-review-results.ep
+# Inspect the attached private material and obtain permission before external execution.
 katz review ingest journal-review-results.ep
 ```
 
@@ -148,7 +129,7 @@ editor-only material to a repository that may become public.
 
 ### 6. Merge duplicate issues
 
-The EDSL sweep often produces many near-duplicates (e.g., 5 issues about the same claim from different models). Before investigating, merge them:
+The EDSL sweep often produces many near-duplicates (e.g., 5 issues about the same claim from different models). Inspect `katz issue clusters` and discuss priorities first. For confirmed duplicates within the agreed scope, use the merge command.
 
 ```bash
 katz issue merge --ids <id1>,<id2>,<id3> --title "Concise merged title"
@@ -158,7 +139,7 @@ This creates a single parent issue and marks the children as wontfix. Read throu
 
 ### 7. Investigate issues
 
-Follow: `katz guide skill investigate-issues` — review each draft issue against the manuscript. Expect ~5–10% confirmation rate.
+Follow: `katz guide skill investigate-issues` — review selected drafts against the manuscript and repository. Leave other drafts intact.
 
 Use `katz issue next` to retrieve one deterministic investigation packet with
 the full issue, numbered manuscript context, source-review metadata, frozen
@@ -170,7 +151,7 @@ For each issue, read the manuscript context, determine a verdict (confirmed/reje
 
 Follow: `katz guide skill referee-report` — synthesize the investigated issues into a narrative referee report.
 
-Write the main user-facing task report at `writeup/report.md`, then use
+Only proceed if requested. Run `katz validate` first. Write the report at `writeup/report.md`, then use
 `katz report finalize --report writeup/report.md` for source validation. Run
 the exact `--apply` command it returns to compile the standalone narrative HTML
 and issue explorer together. Do not compile or check these artifacts through a
@@ -178,70 +159,8 @@ separate package.
 
 At each step, read the skill instructions and follow them. Use `katz guide script <path>` to inspect any scripts before running them.
 
-## End-to-end timing
+## Sharing
 
-A typical review of a 30-page paper with 14 spotters takes:
-
-| Step | Time |
-|------|------|
-| Register + chunk | 2–5 min (PDF conversion is the bottleneck) |
-| Configure spotters | 2–3 min |
-| Evaluate (eval-paper) | 3–5 min |
-| EDSL sweep | 5–10 min (parallelized across EDSL remote runner) |
-| Investigation | 5–10 min (batch script approach) |
-| Report + referee report | 2–3 min |
-| **Total** | **~20–35 min** |
-
-## (Optional) Creating a GitHub issue
-
-After the review, you can create a single GitHub issue summarizing all confirmed issues. Use `gh issue create` with a markdown body that includes:
-
-1. **Pipeline summary** — how many calls, candidates, confirmed/rejected/uncertain
-2. **Confirmed issues grouped by category** — e.g., "Identification & Design", "Statistical Interpretation", "Methodology", "Presentation"
-3. **Each issue as a checkbox** (`- [ ]`) with:
-   - Title and location (section, line number)
-   - One-paragraph description of the problem
-   - A blockquote of the relevant manuscript text
-   - A concrete suggested fix
-4. **Footer** noting the tool and commit hash
-
-### Building the issue body
-
-Fetch full details for confirmed issues:
-
-```bash
-katz issue list --state confirmed | python3 -c "
-import sys, json, subprocess
-for i in json.load(sys.stdin):
-    full = json.loads(subprocess.run(
-        ['katz','issue','show',i['id']], capture_output=True, text=True
-    ).stdout)
-    print(json.dumps(full))
-"
-```
-
-Then compose the markdown body using the issue titles, investigation notes, and resolved text. Group related issues into categories. Use a HEREDOC with `gh issue create`:
-
-```bash
-gh issue create \
-  --title "Review: N confirmed issues from multi-model sweep" \
-  --body "$(cat <<'EOF'
-## Paper Review — Automated Issue Sweep
-
-... markdown body ...
-
-*Generated by [katz](https://github.com/expectedparrot/katz) on YYYY-MM-DD. Review commit: `abcdef12`.*
-EOF
-)"
-```
-
-### Category suggestions for grouping
-
-These categories work well for empirical economics papers:
-
-- **Identification & Experimental Design** — SUTVA, selection, randomization concerns
-- **Statistical Interpretation** — null-as-no-effect, multiple testing, power
-- **Methodology** — collider bias, bad controls, conditioning on post-treatment
-- **Presentation** — contradictory notes, math errors, generalizability of claims
-
-Adapt categories to the paper's content.
+Only publish on explicit authorization. For approved GitHub issue creation
+load `katz skills show create-github-issues`. Keep confidential reviews,
+credentials and unpublished manuscripts private.

@@ -35,6 +35,10 @@ jobs:
           /tmp/katz-wheel/bin/katz version
           /tmp/katz-wheel/bin/katz capabilities
           /tmp/katz-wheel/bin/katz guide
+          /tmp/katz-wheel/bin/katz skills show katz-harness
+          /tmp/katz-wheel/bin/katz skills search "survey preferences" --snippets
+          /tmp/katz-wheel/bin/katz skills install --target /tmp/katz-skills --bind
+          test -s /tmp/katz-skills/katz-harness/SKILL.md
           /tmp/katz-wheel/bin/katz docs list
           /tmp/katz-wheel/bin/katz agent schema envelope
   pandoc:

@@ -43,6 +43,7 @@ packages = ["src/katz"]
 [tool.hatch.build.targets.sdist]
 include = [
   "/src/katz",
+  "/harnesses",
   "/tests",
   "/benchmarks/review-quality",
   "/scripts/check-docs.py",

@@ -20,7 +20,7 @@ from ..edsl_bridge import _save_and_verify_ep, audit_result_contract, register_e
 from ..errors import KatzError, emit_json, fail
 from ..issues import VALID_STATES
 from ..manuscript import validate_location
-from ..storage import load_version, now_utc, read_json, sha256_file, write_json
+from ..storage import katz_root, load_version, now_utc, read_json, sha256_file, write_json
 from .agent import _agent_action
 
 
@@ -570,13 +570,14 @@ def report_review_ingest(
 
 @report_app.command("generate")
 def report_generate(
-    output: Path = typer.Option(Path(".katz/review.html"), "--output", "-o"),
+    output: Optional[Path] = typer.Option(None, "--output", "-o"),
     commit: Optional[str] = typer.Option(None, "--commit"),
 ) -> None:
     """Generate the HTML review report."""
     try:
         report_module = _load_report_module()
         data = report_module.collect_report_data(commit)
+        output = output or katz_root() / "review.html"
         html = report_module.build_html(**data)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(html, encoding="utf-8")

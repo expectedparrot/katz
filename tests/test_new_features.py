@@ -319,7 +319,7 @@ def test_auto_chunk_sections_tile_manuscript(tmp_path: Path) -> None:
 
     status = katz(repo, "paper", "status")
     # Read all section records
-    jsonl_path = repo / ".katz" / "versions" / commit / "paper_map.jsonl"
+    jsonl_path = repo / "katz" / "versions" / commit / "paper_map.jsonl"
     records = [json.loads(line) for line in jsonl_path.read_text().splitlines() if line.strip()]
     sections = sorted(
         [r for r in records if r["type"] == "section"],
@@ -649,7 +649,7 @@ def test_spotter_ingest_files_anchored_issue_idempotently(tmp_path: Path) -> Non
     katz(repo, "paper", "auto-chunk")
     katz(repo, "spotter", "init-catalog")
     katz(repo, "spotter", "enable", "causal_language")
-    manuscript = (repo / ".katz" / "versions" / commit / "paper" / "manuscript.md").read_text()
+    manuscript = (repo / "katz" / "versions" / commit / "paper" / "manuscript.md").read_text()
     quoted = "This paper studies something important."
     byte_start = manuscript.encode().find(quoted.encode())
     result = Result(
@@ -1319,7 +1319,7 @@ def test_issue_show_includes_section(tmp_path: Path) -> None:
 
     # Find byte range for something in the "introduction" section
     # The intro starts after "## 1. Introduction\n"
-    manuscript = (repo / ".katz" / "versions").iterdir().__next__() / "paper" / "manuscript.md"
+    manuscript = (repo / "katz" / "versions").iterdir().__next__() / "paper" / "manuscript.md"
     text = manuscript.read_text()
     intro_text = "Understanding the world is hard."
     byte_start = text.encode("utf-8").index(intro_text.encode("utf-8"))

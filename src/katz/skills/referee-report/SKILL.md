@@ -31,7 +31,7 @@ Run the helper script to produce a structured summary of the review:
 python <katz-skills-path>/referee-report/scripts/gather_review_data.py
 ```
 
-This writes `.katz/review_data.json` containing:
+This writes `katz/review_data.json` containing:
 - Paper metadata (title, source, sections, sentence count)
 - Issue counts by state (confirmed, rejected, open, draft)
 - All confirmed issues with full details and investigation notes

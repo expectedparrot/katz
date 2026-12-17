@@ -100,7 +100,7 @@ def test_init_register_and_status(tmp_path: Path) -> None:
     assert status["sections"] == 0  # no sections added yet
     assert status["valid"] is True
     # paper_map.jsonl exists and has correct structure
-    jsonl_path = repo / ".katz" / "versions" / commit / "paper_map.jsonl"
+    jsonl_path = repo / "katz" / "versions" / commit / "paper_map.jsonl"
     assert jsonl_path.exists()
     records = [json.loads(line) for line in jsonl_path.read_text().splitlines() if line.strip()]
     header = [r for r in records if r["type"] == "header"]
@@ -348,8 +348,6 @@ def test_legacy_paper_map_json_still_works(tmp_path: Path) -> None:
 
     canonical_text = "# Title\nOne sentence.\n"
     checksum = f"sha256:{hashlib.sha256(canonical_text.encode()).hexdigest()}"
-
-    katz(repo, "init")
 
     # Manually create an old-format version directory
     dest = repo / ".katz" / "versions" / commit

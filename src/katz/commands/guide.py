@@ -6,15 +6,14 @@ from pathlib import Path
 
 from ..assets import PACKAGE_DIR, SKILLS_DIR
 from ..errors import emit_json, fail
+from ..skill_catalog import describe, skill_names
 
 
 guide_app = typer.Typer(help="Self-documenting guide for agents.", invoke_without_command=True)
 
 
 def available_skills() -> list[str]:
-    if not SKILLS_DIR.is_dir():
-        return []
-    return [d.name for d in SKILLS_DIR.iterdir() if (d / "SKILL.md").exists()]
+    return skill_names()
 
 
 @guide_app.callback()
@@ -29,6 +28,12 @@ def guide_root(ctx: typer.Context) -> None:
                     "stage": "register",
                     "purpose": "Preserve and map a committed canonical manuscript.",
                     "commands": ["katz init", "katz paper register", "katz paper auto-chunk"],
+                },
+                {
+                    "stage": "discuss",
+                    "purpose": "Explain the paper, ask about goals and explore questions. A review and report are optional.",
+                    "commands": ["katz session brief", "katz session profile", "katz session set",
+                                 "katz session survey", "katz session answer", "katz session explore", "katz session update"],
                 },
                 {
                     "stage": "configure",
@@ -61,10 +66,15 @@ def guide_root(ctx: typer.Context) -> None:
                 "owner": "ep",
                 "rule": "Katz creates native Jobs and consumes Results; it never executes model calls.",
             },
+            "workspaces": "katz workspace new NAME --from SOURCE creates papers/NAME with independent Git history and a visible katz/ ledger. Use katz workspace list to resume.",
+            "interaction": "For ask or discuss, read the context command, talk to the researcher and record their decision. Never infer permission to spend. For do, check the action flags.",
             "resume": "Run `katz next` after every material stage.",
             "documentation": {
+                "workflow": "katz docs show workflow",
                 "overview": "katz guide overview",
                 "skills": "katz guide skills",
+                "agent_guide": "katz skills show katz-harness",
+                "search": "katz skills search QUERY --snippets",
                 "cli_topics": "katz docs list",
             },
         },
@@ -84,31 +94,7 @@ def guide_overview() -> None:
 @guide_app.command("skills")
 def guide_skills() -> None:
     """List available skills with descriptions."""
-    results = []
-    if SKILLS_DIR.is_dir():
-        for skill_dir in sorted(SKILLS_DIR.iterdir()):
-            skill_file = skill_dir / "SKILL.md"
-            if not skill_file.exists():
-                continue
-            content = skill_file.read_text(encoding="utf-8")
-            # Extract description from YAML frontmatter
-            description = None
-            name = skill_dir.name
-            if content.startswith("---\n"):
-                end = content.find("\n---\n", 4)
-                if end != -1:
-                    import yaml
-                    try:
-                        fm = yaml.safe_load(content[4:end]) or {}
-                        description = fm.get("description")
-                        name = fm.get("name", name)
-                    except Exception:
-                        pass
-            # List scripts in this skill
-            scripts_dir = skill_dir / "scripts"
-            scripts = [f.name for f in sorted(scripts_dir.glob("*.py"))] if scripts_dir.is_dir() else []
-            results.append({"name": name, "description": description, "scripts": scripts})
-    emit_json(results)
+    emit_json([describe(name) for name in available_skills()])
 
 
 @guide_app.command("skill")

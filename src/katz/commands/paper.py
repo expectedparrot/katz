@@ -376,7 +376,7 @@ def paper_auto_chunk(
 
         # Determine source format to pick the right heading pattern
         source_format = version.get("source", {}).get("format", "markdown")
-        is_tex = source_format in ("tex", "latex")
+        is_tex = source_format in ("tex", "latex") and not re.search(r"^#{1,4}\s+.+", text, re.MULTILINE)
 
         # Compute byte offset of each line
         line_offsets: list[int] = []
@@ -571,6 +571,8 @@ def paper_status() -> None:
                 "source_root": source.get("root"),
                 "source_uri": source.get("uri"),
                 "canonical": version.get("canonical"),
+                "version_dir": str(dest),
+                "paper": dest.parent.parent.parent.name,
                 "sections": len(pmap.sections),
                 "sentences": len(pmap.sentences),
                 "figures": len(pmap.figures),

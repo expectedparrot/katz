@@ -1,5 +1,17 @@
 # Katz repository operating contract
 
+## Researcher entry point
+
+When helping someone read, discuss or review a paper, start with
+`katz skills show katz-harness`. Read `data.files[0].content` and follow
+the [agent guide](src/katz/skills/katz-harness/SKILL.md). For setup in
+an existing conversation see [harness instructions](harnesses/README.md).
+Use `katz skills search "task" --snippets` and load only the relevant
+`show_command`. Respect `ask` and `discuss` actions. Save answers before
+advancing. For development in this checkout, use `PYTHONPATH="$PWD/src"`
+if `katz version` reports a different installation. Keep research workspaces
+separate from package development.
+
 Use the CLI as the workflow source of truth:
 
 ```bash
@@ -44,7 +56,7 @@ use `--help` for exact options and defaults.
 
 ## Artifacts and audit trail
 
-- Keep repository review state under `.katz/`.
+- Keep review state in the active paper’s `katz/` ledger. Reuse existing `.katz/` ledgers in place.
 - Put explicit run artifacts in stable, named run directories; do not use
   timestamp-only or implicit “latest” paths.
 - Preserve canonical manuscripts, resolved configurations, prompts, manifests,

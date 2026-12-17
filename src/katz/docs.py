@@ -20,7 +20,7 @@ DOCS: dict[str, dict[str, str]] = {
     },
     "workflow": {
         "title": "Review Workflow",
-        "summary": "Phase-by-phase guide: init, register, chunk, spotters, find, investigate, report.",
+        "summary": "Research conversations, preferences, explorations and the optional full review.",
         "file": "workflow.md",
     },
     "edsl-jobs": {

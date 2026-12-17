@@ -1,5 +1,7 @@
 # Katz manuscript-review instructions
 
+Start with `katz skills show katz-harness` and read `data.files[0].content`.
+Look up specialist guidance with `katz skills search "task" --snippets`.
 Use Katz as the version-aware source of truth for manuscript review.
 
 1. Run `katz guide`, then `katz next`. Rerun `katz next` after every material
@@ -29,7 +31,7 @@ Use Katz as the version-aware source of truth for manuscript review.
    for repository investigation.
 10. Ask before selecting a paid model, publishing a report, or creating external
    GitHub issues unless the user already authorized that action.
-11. Keep review state under `.katz/` and use stable run paths. Preserve the
+11. Keep review state under `katz/` and use stable run paths. Preserve the
     canonical manuscript, resolved configuration, prompts, manifests, Jobs,
     ModelLists, every Results and retry object, registrations, diagnostics,
     issue history, and reports. Never silently repair, replace, renumber, or
@@ -43,3 +45,19 @@ Use Katz as the version-aware source of truth for manuscript review.
 All Katz commands return one JSON envelope. Use the returned command arrays,
 stable error codes, mutation flags, and approval flags rather than scraping
 human prose.
+
+## Research conversations
+
+Follow `katz next` in the selected paper workspace. For `ask` and `discuss`,
+read the context command, talk to the researcher and save their decision.
+A context command alone cannot advance a conversation. Check the approval,
+network and mutation flags for `do` actions.
+
+Use `katz session brief` to resume. Explain the paper and offer specific
+questions before proposing checks. Save goals with `katz session set` and
+follow-ups with `katz session explore`. Use `katz session profile` only for
+preferences the researcher wants shared across papers. Discuss consequential
+drafts before investigation. Respect pauses and only produce requested outputs.
+
+See `katz docs show workflow` for survey answers, review modes and examples.
+Read the active version directory from `katz paper status` for legacy ledgers.

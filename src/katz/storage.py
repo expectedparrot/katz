@@ -16,7 +16,8 @@ from typing import Any, Optional
 from .errors import KatzError
 
 
-KATZ_DIR = ".katz"
+KATZ_DIR = "katz"
+LEGACY_DIR = ".katz"
 
 
 ACTIVE_VERSION = "ACTIVE_VERSION"
@@ -214,7 +215,40 @@ def current_commit() -> str:
 
 
 def katz_root() -> Path:
-    return repo_root() / KATZ_DIR
+    """Prefer the existing ledger. Never split a paper between two ledgers."""
+    root = repo_root()
+    visible, legacy = root / KATZ_DIR, root / LEGACY_DIR
+    if (legacy / "versions").is_dir():
+        if (visible / "versions").is_dir():
+            raise KatzError("Both katz/ and .katz/ contain ledgers. Choose one before continuing.",
+                            "ambiguous_ledger")
+        return legacy
+    return visible
+
+
+def initialize_ledger() -> Path:
+    path = katz_root()
+    if path.is_symlink() or (path.exists() and not (path / "versions").is_dir()
+                             and (not path.is_dir() or any(path.iterdir()))):
+        raise KatzError("Ledger path is occupied", "validation_error", {"path": str(path)})
+    (path / "versions").mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def paper_workspaces(directory: Path) -> list[dict]:
+    """List immediate standalone Git workspaces without altering any of them."""
+    result = []
+    for paper in sorted(directory.glob("*")):
+        if not (paper / ".git").exists() or paper.is_symlink():
+            continue
+        for name in (KATZ_DIR, LEGACY_DIR):
+            ledger = paper / name
+            if (ledger / "versions").is_dir():
+                pointer = ledger / ACTIVE_VERSION
+                result.append({"name": paper.name, "workspace": str(paper.resolve()),
+                               "ledger": str(ledger.resolve()),
+                               "active_version": pointer.read_text().strip() if pointer.is_file() else None})
+    return result
 
 
 def active_version_path() -> Path:
@@ -253,8 +287,8 @@ def version_dir(commit: str) -> Path:
 
 def ensure_initialized() -> Path:
     root = katz_root()
-    if not root.exists():
-        raise KatzError(".katz is not initialized; run `katz init` first", "not_found")
+    if not (root / "versions").is_dir():
+        raise KatzError("Katz is not initialized; run `katz init` first", "not_found")
     return root
 
 

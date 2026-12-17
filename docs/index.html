@@ -87,13 +87,17 @@ katz results audit results.ep --jobs jobs.ep
 katz spotter ingest results.ep --jobs jobs.ep
 katz next</code></pre>
     <p>After ingestion, investigate draft issues and author <code>writeup/report.md</code>. Run <code>katz validate</code> and <code>katz report finalize --report writeup/report.md</code> to produce the final report. <code>katz report generate</code> creates an initial issue explorer. Read <code>katz docs show reliability</code> for execution plans and retries.</p>
-    <h3>Just got a PDF?</h3>
-    <p>The "someone emailed me a PDF and I need to review it" flow compresses to one command. No pre-existing repository is required (PDF extraction needs <code>paper2md</code>: <code>uv tool install paper2md</code>).</p>
-    <pre><code>katz workspace new pdf-review \
-  --from paper.pdf \
-  --model gpt-4.1-mini
-cd pdf-review</code></pre>
-    <p><code>--from</code> runs the entire local pipeline: PDF-to-Markdown conversion, ventilation, workspace creation, Git commit, registration, section mapping, the recommended spotter set, and a packaged <code>jobs.ep</code> with a <code>models.ep</code> token budget for the named model. The response records each step's result and then stops — the loop above continues at <code>ep run</code>, because Katz never executes model calls itself. One non-negotiable caveat: PDF conversion is lossy, so open the PDF and <code>paper/paper_ventilated.md</code> side by side and check reading order, tables, equations, and figures <em>before</em> authorizing the run — <a href="#paper2md">chapter 3</a> has the inspection checklist. After the run: <code>katz ingest results.ep --apply</code>, then <code>katz next</code> for investigation and validated finalization. Chapters 2–7 walk through the longhand equivalent of every step the shortcut takes.</p>
+    <h3>Start with a paper and a question</h3>
+    <p>Install <code>paper2md</code> for PDF extraction. Each paper gets its own Git workspace. Run <code>katz workspace list</code> from the collection to find it again.</p>
+    <pre class="wrap"><code>katz workspace new pdf-review --from paper.pdf
+cd papers/pdf-review
+katz next
+katz session brief</code></pre>
+    <p>Inspect the Markdown against the source, especially equations, tables and figures. Your coding agent can explain the paper, propose questions and ask what you want to pursue. The visible <code>katz/</code> ledger stores your decisions. Existing <code>.katz/</code> ledgers stay in place.</p>
+    <pre class="wrap"><code>katz session set --mode discuss --goal "Understand the design"
+katz session explore "Who leaves the sample?"
+katz next</code></pre>
+    <p>Use <code>katz session survey</code> for an optional preference survey. Switch to <code>--mode review</code> to choose checks and models with the agent. For automatic setup, <code>workspace new --from</code> accepts <code>--package</code> or <code>--model NAME</code>. Inspect Jobs and cost, run <code>ep check</code> and approve any paid run separately.</p>
     <p>The rest of this tutorial explains what each artifact is, why each boundary exists, and how to investigate, human-triage, and track findings across revisions. If you have a LaTeX project rather than a PDF, start with <a href="#paper2md">chapter 3</a> — same shape, but Katz reads the LaTeX source tree directly and audits the conversion for dropped tables.</p>
   </section>
 
@@ -131,8 +135,12 @@ cd pdf-review</code></pre>
   </section>
 
   <section id="agent-interface">
-    <h2>Let an agent discover the workflow instead of memorizing it</h2>
-    <p>Codex, Claude Code, or another coding agent begins with Katz’s durable lifecycle guide, then asks the repository state what should happen next. This makes workflow decisions depend on preserved artifacts rather than conversational memory.</p>
+    <h2>Start in Claude Code, Codex or another coding agent</h2>
+    <p>Follow the <a href="https://github.com/expectedparrot/katz/blob/main/harnesses/README.md">agent setup guide</a> for your host. In an open conversation, ask the agent to run the first command below and follow its guidance. It can search for specialized instructions as needed.</p>
+    <pre class="wrap"><code>katz skills show katz-harness
+katz skills search "explain a paper" --snippets
+katz skills show research-session --reference SKILL.md</code></pre>
+    <p>The agent reads <code>katz guide</code> and checks <code>katz next</code> after each stage. For <code>ask</code> and <code>discuss</code>, it reads the context and returns to the researcher. A <code>do</code> action describes a command and any permissions it needs.</p>
     <pre><code>katz guide</code></pre>
     <pre class="wrap"><code>{
   "status": "ok",
@@ -143,6 +151,11 @@ cd pdf-review</code></pre>
         "stage": "register",
         "purpose": "Preserve and map a committed canonical manuscript.",
         "commands": ["katz init", "katz paper register", "katz paper auto-chunk"]
+      },
+      {
+        "stage": "discuss",
+        "purpose": "Explain the paper, ask about goals and explore questions. A review and report are optional.",
+        "commands": ["katz session brief", "katz session set", "katz session explore"]
       },
       {
         "stage": "configure",
@@ -192,6 +205,7 @@ cd pdf-review</code></pre>
     "ready": false,
     "action": {
       "id": "katz_init",
+      "kind": "do",
       "command": ["katz", "init"],
       "mutates_state": true,
       "requires_network": false,
@@ -217,14 +231,14 @@ cd pdf-review</code></pre>
   --canonical prepared/paper_ventilated.md \
   --source paper.pdf \
   --source-format pdf</code></pre>
-    <p><code>workspace new</code> creates the directory, initializes Git, copies the prepared Markdown together with its sibling images and the local source file, commits that bundle, initializes <code>.katz/</code>, and registers the commit as the first active version — the manual sequence this chapter walks through, in one command. Katz still does not fetch, OCR, or convert anything: preparation remains an explicit prior step, and a URL passed to <code>--source</code> is recorded as provenance only. From that point onward, the review workflow is identical to the repository case.</p>
+    <p><code>workspace new</code> creates the directory, initializes Git, copies the prepared Markdown together with its sibling images and the local source file, commits that bundle, initializes <code>katz/</code>, and registers the commit as the first active version — the manual sequence this chapter walks through, in one command. Katz still does not fetch, OCR, or convert anything: preparation remains an explicit prior step, and a URL passed to <code>--source</code> is recorded as provenance only. From that point onward, the review workflow is identical to the repository case.</p>
     <p>For this worked example, a separate tutorial branch keeps the generated manuscript derivative and review ledger away from the upstream project history.</p>
     <p><strong>What will differ in your run.</strong> Model findings, issue UUIDs, job UUIDs, and costs vary between runs; your Git commit will differ from the one shown here; and the source repository may have evolved past the accepted 2020 version. Where this tutorial needs stable output to explain a structure, it uses a deterministic fixture with readable IDs such as <code>ISSUE_CAUSAL_LANGUAGE</code> and notes that in the surrounding text. Compare the <em>shape</em> of your responses with the captures here, not the exact values.</p>
     <h3>Clone the paper repository</h3>
     <pre><code>git clone https://github.com/ronikobrosly/causal-curve.git</code></pre>
     <p>Clone the source repository so Katz can associate the review with an exact version of the paper.</p>
     <pre><code>cd causal-curve</code></pre>
-    <p>Run the remaining commands from this repository root; this is where Katz will create <code>.katz/</code>.</p>
+    <p>Run the remaining commands from this repository root; this is where Katz will create <code>katz/</code>.</p>
     <pre><code>git switch -c katz-tutorial</code></pre>
     <p><code>git switch</code> changes the branch currently checked out in the workspace. The <code>-c katz-tutorial</code> option first creates a new branch named <code>katz-tutorial</code> from the current commit and then switches to it. The files initially remain unchanged; subsequent commits containing the prepared manuscript and Katz review data belong to this tutorial branch rather than the paper’s original branch.</p>
     <h3>Set up Expected Parrot for AI assistance on the manuscript</h3>
@@ -289,7 +303,7 @@ cd pdf-review</code></pre>
   "command": "katz init",
   "data": {
     "initialized": true,
-    "path": ".katz",
+    "path": "katz",
     "active_version": null
   },
   "warnings": [],
@@ -402,7 +416,7 @@ cd pdf-review</code></pre>
     <p>Commit the prepared bundle before registration so Katz can key it to an immutable Git SHA.</p>
     <p>Register the committed derivative and record the conversion provenance:</p>
     <pre><code>katz init</code></pre>
-    <p>Initialize repository-scoped <code>.katz/</code> state.</p>
+    <p>Initialize repository-scoped <code>katz/</code> state.</p>
     <pre><code>katz paper register \
   --canonical paper_md/paper_ventilated.md \
   --source-format pdf \
@@ -440,7 +454,7 @@ cd pdf-review</code></pre>
   "data": {
     "registered": true,
     "commit": "c658feac957d3052e30da8e0365e4d982d091d9a",
-    "version_dir": "$REPO/.katz/versions/c658feac957d3052e30da8e0365e4d982d091d9a",
+    "version_dir": "$REPO/katz/versions/c658feac957d3052e30da8e0365e4d982d091d9a",
     "checksum": "sha256:dbde1d437c329e879949050b69a72acfbf4fdea4ed93534ae46c8429f6859aeb",
     "sentences": 103
   }
@@ -667,7 +681,7 @@ Pay special attention to:
     <p>The distinction between the catalog and the enabled set is important: the catalog contains reusable definitions, while enabling copies a definition into this manuscript version. A later edit to the catalog therefore cannot silently change the instructions associated with an existing run.</p>
     <h3>Enable the built-in review checks</h3>
     <pre><code>katz spotter init-catalog</code></pre>
-    <p>Copies the built-in <code>default</code> collection into <code>.katz/spotters/</code>, skipping definitions already present. Use <code>--preset NAME</code> to select another installed collection.</p>
+    <p>Copies the built-in <code>default</code> collection into <code>katz/spotters/</code>, skipping definitions already present. Use <code>--preset NAME</code> to select another installed collection.</p>
     <pre class="wrap"><code>{
   "status": "ok",
   "command": "katz spotter init-catalog",
@@ -706,7 +720,7 @@ Pay special attention to:
 }</code></pre>
     <h3>Choose two checks for this paper</h3>
     <pre><code>katz spotter enable causal_language</code></pre>
-    <p>The positional name selects <code>.katz/spotters/causal_language.md</code>. Katz copies it into the active version, freezing the instructions used for this review. Optional <code>--commit SHA</code> targets another registered version.</p>
+    <p>The positional name selects <code>katz/spotters/causal_language.md</code>. Katz copies it into the active version, freezing the instructions used for this review. Optional <code>--commit SHA</code> targets another registered version.</p>
     <pre><code>{
   "status": "ok",
   "command": "katz spotter enable",
@@ -767,7 +781,7 @@ Pay special attention to:
   "data": {
     "added": "software_claim_support",
     "scope": "holistic",
-    "catalog": "$REPO/.katz/spotters/software_claim_support.md"
+    "catalog": "$REPO/katz/spotters/software_claim_support.md"
   }
 }</code></pre>
     <pre><code>katz spotter catalog-show software_claim_support</code></pre>
@@ -797,7 +811,7 @@ Pay special attention to:
     "content": "---\nscope: holistic\n---\n# Software Claim Support\n\n…"
   }
 }</code></pre>
-    <p><code>spotter add</code> slugifies the name, writes <code>.katz/spotters/software_claim_support.md</code>, and auto-enables the same file for the active version. If there is no registered active version yet, it adds only the catalog copy; run <code>katz spotter enable software_claim_support</code> after registration.</p>
+    <p><code>spotter add</code> slugifies the name, writes <code>katz/spotters/software_claim_support.md</code>, and auto-enables the same file for the active version. If there is no registered active version yet, it adds only the catalog copy; run <code>katz spotter enable software_claim_support</code> after registration.</p>
     <p>Scope controls both context and cost. Use section scope when the relevant evidence should be present locally; use holistic scope only when the model must reconcile a claim with support elsewhere in the paper. For this example, the two built-ins run by section, while software claim support runs once over the complete manuscript.</p>
   </section>
 
@@ -1355,7 +1369,7 @@ including units, and the caption should explain what the nested intervals show.<
     "venue": "Journal of Open Source Software",
     "round": "public review",
     "source_name": "joss-human-reviews.md",
-    "preserved_path": ".katz/versions/aab15fb…/reviews/review-306af2ad4d9d/review.md",
+    "preserved_path": "katz/versions/aab15fb…/reviews/review-306af2ad4d9d/review.md",
     "sha256": "sha256:306af2ad4d9d…",
     "already_registered": false,
     "next": "katz review jobs review-306af2ad4d9d --output journal-review.jobs.ep"
@@ -1426,7 +1440,7 @@ including units, and the caption should explain what the nested intervals show.<
     <table><thead><tr><th>Command part</th><th>Meaning</th></tr></thead><tbody>
       <tr><td><code>katz ingest</code></td><td>Inspect an artifact and determine whether Katz knows how to register its contents.</td></tr>
       <tr><td><code>journal-review-results.ep</code></td><td>The EDSL Results object returned by the review-parsing job; it contains the original review scenario and the parser’s proposed issue array.</td></tr>
-      <tr><td>No <code>--apply</code></td><td>Preview only. Katz reports the detected contract and proposed mutation without changing <code>.katz/</code>.</td></tr>
+      <tr><td>No <code>--apply</code></td><td>Preview only. Katz reports the detected contract and proposed mutation without changing <code>katz/</code>.</td></tr>
     </tbody></table>
     <pre class="wrap"><code>{
   "status": "ok",
@@ -1822,42 +1836,11 @@ including units, and the caption should explain what the nested intervals show.<
   }
 }</code></pre>
     <p>A suggestion is stored separately from the finding so the report can distinguish the problem from one possible remedy. If two candidates describe the same underlying problem, use <code>katz issue merge --ids ID_1,ID_2</code>; merging creates one parent issue and marks the duplicates <code>wontfix</code> with a pointer to that parent.</p>
-    <h3>Check the paper’s figure with a vision model</h3>
-    <p>Katz includes a <code>review-figures</code> agent guide for sibling images copied during registration. It asks vision-capable EDSL models about standalone readability, takeaway, design, caption adequacy, and concrete improvements, then records the review as an evaluation in the <code>figures</code> category.</p>
-    <pre><code>katz guide skill review-figures</code></pre>
-    <pre class="wrap"><code>{
-  "status": "ok",
-  "command": "katz guide skill",
-  "data": {
-    "name": "review-figures",
-    "markdown": "# Review Figures\n\nSends each figure from the paper to vision-capable models via EDSL for feedback on clarity, labeling, design quality, and caption adequacy…"
-  }
-}</code></pre>
-    <p>Inspect the helper named by the guide before executing it. A dry run discovers the registered image and reports the number of model calls without sending it:</p>
-    <pre><code>python src/katz/skills/review-figures/scripts/edsl_review_figures.py \
-  --dry-run \
-  --models 1</code></pre>
-    <pre><code>Paper: None @ c658feac
-Figures: 1, Models: 1
-Total calls: 1
-  welcome_plot.png: ![Example of a causal curve generated by the GPS tool…]
-
-Would run 1 calls.</code></pre>
-    <p>Run the same command without <code>--dry-run</code> to make the vision-model call. For this figure, a reviewer should notice that the curve and nested confidence intervals are visible, but the generic “Treatment” and “Outcome” labels, absent units, and one-line caption do not make the example reproducible or fully interpretable on its own. The recorded response is available through Katz:</p>
-    <pre><code>katz eval results --category figures</code></pre>
-    <pre class="wrap"><code>{
-  "status": "ok",
-  "command": "katz eval results",
-  "data": [
-    {
-      "name": "figure_welcome_plot",
-      "category": "figures",
-      "grade": "B-",
-      "text": "The estimated curve and confidence intervals are visually distinguishable, but the generic axis labels omit variable definitions and units. The caption does not identify the example data or explain the scientific takeaway."
-    }
-  ]
-}</code></pre>
-    <p>The dry-run output is deterministic; model wording and grades are not. Keep the complete EDSL Results when reproducibility matters, and treat the stored evaluation as a judgment to inspect rather than an objective score.</p>
+    <h3>Check the paper’s figure</h3>
+    <pre class="wrap"><code>katz skills show review-figures
+katz paper status</code></pre>
+    <p>Read the image and caption together in the registered version. In this example the curve and nested confidence intervals are visible, but the generic “Treatment” and “Outcome” labels omit units. The caption leaves the reader guessing which quantities the example represents.</p>
+    <p>For an additional model opinion, inspect the figure attachments in a whole-paper Jobs package. Check cost and obtain approval before external execution. Preserve the complete Results and verify the feedback against the actual figure.</p>
 
     <h3>Check manuscript claims against the software repository</h3>
     <p>The <code>review-repo</code> guide tells an agent to inventory code, tests, examples, and data; identify manuscript claims that can be checked; inspect or run the relevant artifacts; and file only genuine discrepancies. This is especially useful for a software paper.</p>
@@ -2316,7 +2299,7 @@ or describe the example as an association.
     "name": "figure_example_reproducible",
     "category": "figures",
     "scope": "holistic",
-    "path": "$REPO/.katz/versions/c658feac957d3052e30da8e0365e4d982d091d9a/evals/figure_example_reproducible.md"
+    "path": "$REPO/katz/versions/c658feac957d3052e30da8e0365e4d982d091d9a/evals/figure_example_reproducible.md"
   }
 }</code></pre>
     <pre><code>katz eval list --category figures</code></pre>
@@ -2358,7 +2341,7 @@ or describe the example as an association.
 }</code></pre>
     <p>This proves that the stored source, ranges, and references agree. It cannot prove that an interpretation is fair or that the review noticed every important issue.</p>
     <h3>Repair what validation flags — deterministically</h3>
-    <p>Agents may also write issue records directly into <code>.katz/</code> with only a byte range, leaving the derived fields for Katz to fill in. When <code>validate</code> reports missing scaffolding or underhydrated locations, <code>repair</code> fixes exactly the class of problems whose correct value is computable from the registered manuscript:</p>
+    <p>Agents may also write issue records directly into <code>katz/</code> with only a byte range, leaving the derived fields for Katz to fill in. When <code>validate</code> reports missing scaffolding or underhydrated locations, <code>repair</code> fixes exactly the class of problems whose correct value is computable from the registered manuscript:</p>
     <pre><code>katz repair --check</code></pre>
     <pre class="wrap"><code>{
   "status": "ok",
@@ -2369,7 +2352,7 @@ or describe the example as an association.
     "repaired": false,
     "planned_repairs": [
       {
-        "path": ".katz/versions/c658feac…/issues/…/issue.json",
+        "path": "katz/versions/c658feac…/issues/…/issue.json",
         "repairable": true,
         "action": "hydrate_location",
         "fields": ["resolved_text", "line_start", "line_end", "contains_math"]
@@ -2411,9 +2394,9 @@ or describe the example as an association.
     "markdown": "# Referee Report\n\nSynthesizes the structured issue data from a Katz review into a narrative referee report suitable for an editor or authors…"
   }
 }</code></pre>
-    <p>The guide first gathers registered-paper metadata, issue states, investigation notes, and section summaries into <code>.katz/review_data.json</code>. The agent then rereads the paper and writes <code>.katz/referee_report.md</code>. Each substantive concern must cite its underlying Katz issue IDs; rejected model candidates should not quietly reappear in the prose.</p>
+    <p>The guide first gathers registered-paper metadata, issue states, investigation notes, and section summaries into <code>katz/review_data.json</code>. The agent then rereads the paper and writes <code>katz/referee_report.md</code>. Each substantive concern must cite its underlying Katz issue IDs; rejected model candidates should not quietly reappear in the prose.</p>
     <pre><code>python src/katz/skills/referee-report/scripts/gather_review_data.py</code></pre>
-    <pre><code>Wrote .katz/review_data.json
+    <pre><code>Wrote katz/review_data.json
   2 confirmed, 0 open, 1 rejected</code></pre>
     <p>This helper produces structured input; it does not ask a model to write the report. The agent remains responsible for synthesis, tone, and checking every claim against the manuscript and ledger.</p>
   </section>
@@ -2526,14 +2509,14 @@ or describe the example as an association.
     <h2><span class="chapter">17</span> Files and records created by the workflow</h2>
     <p>The tutorial ends with four related artifacts. Keeping their roles distinct is the central Katz workflow:</p>
     <table><thead><tr><th>Artifact</th><th>What it contains</th><th>Why it remains separate</th></tr></thead><tbody>
-      <tr><td><code>.katz/</code></td><td>Registered versions, maps, frozen spotters, issues, investigations, suggestions, and evaluations.</td><td>This is the version-aware review ledger and source of truth.</td></tr>
+      <tr><td><code>katz/</code></td><td>Registered versions, maps, frozen spotters, issues, investigations, suggestions, and evaluations.</td><td>This is the version-aware review ledger and source of truth.</td></tr>
       <tr><td><code>jobs.ep</code></td><td>The EDSL survey, manuscript scenarios, spotter instructions, and run configuration inputs.</td><td>It can be inspected and costed before any model call.</td></tr>
       <tr><td><code>results.ep</code></td><td>Complete positive and null model results with scenario and model provenance.</td><td>It preserves more than the positive findings imported into Katz.</td></tr>
       <tr><td><code>one-shot-review.jobs.ep</code>, <code>frontier-max.json</code>, and <code>one-shot-review-results.ep</code></td><td>The attached whole manuscript and figures, explicit frontier-model budget, and complete economics-style referee response.</td><td>They preserve the one-shot review separately from the section-level spotter pass and the issues an agent later extracts.</td></tr>
       <tr><td><code>triage-survey.ep</code>, <code>triage-scenarios.ep</code>, and <code>human-triage-results.ep</code></td><td>The human review instrument, issue payloads, and returned decisions.</td><td>They preserve the human judgment layer before an agent applies it to Katz.</td></tr>
       <tr><td><code>review.html</code>, <code>investigated-review.html</code>, and <code>logo.png</code></td><td>Human-readable views before and after investigation, with their source passages.</td><td>They are regenerated outputs, not the underlying review state.</td></tr>
       <tr><td><code>work-item.md</code></td><td>An approved, tracker-neutral work-item body assembled from confirmed findings.</td><td>It is reviewed before any adapter creates an external record.</td></tr>
-      <tr><td><code>.katz/review_data.json</code> and <code>.katz/referee_report.md</code></td><td>A structured synthesis input and the agent-written narrative review.</td><td>The first preserves traceable records; the second communicates the review to authors or an editor.</td></tr>
+      <tr><td><code>katz/review_data.json</code> and <code>katz/referee_report.md</code></td><td>A structured synthesis input and the agent-written narrative review.</td><td>The first preserves traceable records; the second communicates the review to authors or an editor.</td></tr>
     </tbody></table>
     <p>A reader should be able to move from a report finding to its issue, from the issue to an exact manuscript version and passage, and from a model-generated issue back to the EDSL result that proposed it.</p>
   </section>

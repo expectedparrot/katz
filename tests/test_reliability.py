@@ -60,7 +60,7 @@ def response(job, path, *, model=None, answer=None, scenario=None):
 
 def test_registration_replay_preserves_map_and_rejects_conflicting_file(review):
     root, commit = review
-    dest = root / ".katz" / "versions" / commit
+    dest = root / "katz" / "versions" / commit
     before = (dest / "paper_map.jsonl").read_bytes()
     assert cli("paper", "register", "--canonical", "a.md")["replayed"]
     result = runner.invoke(app, ["paper", "register", "--canonical", "b.md"])
@@ -108,7 +108,7 @@ def test_wrong_version_negative_cannot_be_ingested_even_with_partial(review):
     results = response(job, root / "results.ep", scenario=wrong)
     result = runner.invoke(app, ["spotter", "ingest", str(results), "--jobs", str(path), "--allow-partial"])
     assert result.exit_code != 0
-    assert not list((root / ".katz").glob("versions/*/issues/*/issue.json"))
+    assert not list((root / "katz").glob("versions/*/issues/*/issue.json"))
 
 
 def test_routed_answers_audit_and_ingest_as_explicit_skips(review):
@@ -265,7 +265,7 @@ def test_repeated_ingestion_does_not_make_finalization_incomplete(review):
     assert replay["duplicate_replays"] == 1
     assert replay["anchoring_failures"] == 0
     data = _load_report_module().collect_report_data(commit)
-    snapshot = _finalization_snapshot(root / ".katz/versions" / commit, data)
+    snapshot = _finalization_snapshot(root / "katz/versions" / commit, data)
     assert snapshot["complete"], snapshot
 
 
