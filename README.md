@@ -4,16 +4,38 @@ Read a research paper with your coding agent. Ask it to explain an equation,
 trace a claim to the analysis code, or plan a referee review. Katz remembers
 your questions, decisions and evidence so you can pick up in another session.
 
-## Start in your coding agent
+## Install Katz for your coding agent
 
-Choose your agent below. Paste the prompt into an open conversation, or run
-the terminal command in the folder where you keep papers. The terminal
-commands set up Katz and open an already installed agent.
+Choose your agent below. Each section links to the agent’s own installer
+and gives you three ways to start. **Pick one**.
 
-<details>
-<summary>Claude Code</summary>
+- **Install only** to add Katz to future sessions.
+- **Install and launch** from the folder where you keep papers.
+- **Already chatting?** Paste the prompt to stay in that conversation.
 
-Paste into Claude Code
+The [Katz installer](harnesses/install.sh) sets up the Katz and EDSL CLIs
+and the `katz-harness` skill. Install the agent itself separately. Use Bash
+on macOS, Linux or WSL with curl, Git and either uv or Python 3.11–3.13
+with venv and pip. No Katz checkout is needed.
+
+<details open>
+<summary><strong>Claude Code</strong></summary>
+
+[Install Claude Code](https://code.claude.com/docs/en/quickstart) if the `claude` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- claude-code --setup user
+```
+
+**Install Katz and launch Claude Code**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- claude-code --launch
+```
+
+**Already chatting?** Paste into Claude Code
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -23,18 +45,26 @@ to set up Katz for Claude Code with `claude-code --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- claude-code --launch
-```
-
 </details>
 
 <details>
-<summary>Codex</summary>
+<summary><strong>Codex</strong></summary>
 
-Paste into Codex
+[Install Codex](https://developers.openai.com/codex/cli/) if the `codex` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- codex --setup user
+```
+
+**Install Katz and launch Codex**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- codex --launch
+```
+
+**Already chatting?** Paste into Codex
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -44,18 +74,26 @@ to set up Katz for Codex with `codex --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- codex --launch
-```
-
 </details>
 
 <details>
-<summary>GitHub Copilot CLI</summary>
+<summary><strong>GitHub Copilot CLI</strong></summary>
 
-Paste into GitHub Copilot CLI
+[Install GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli) if the `copilot` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- copilot --setup user
+```
+
+**Install Katz and launch GitHub Copilot CLI**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- copilot --launch
+```
+
+**Already chatting?** Paste into GitHub Copilot CLI
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -65,18 +103,28 @@ to set up Katz for GitHub Copilot CLI with `copilot --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- copilot --launch
-```
-
 </details>
 
 <details>
-<summary>Cursor</summary>
+<summary><strong>Cursor</strong></summary>
 
-Paste into Cursor
+[Install Cursor](https://cursor.com/cli) if needed. Katz looks for
+`cursor-agent` when launching. If your installation provides only `agent`,
+use **Install Katz only** and then run `agent` in your papers folder.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- cursor --setup user
+```
+
+**Install Katz and launch Cursor**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- cursor --launch
+```
+
+**Already chatting?** Paste into Cursor
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -86,18 +134,26 @@ to set up Katz for Cursor with `cursor --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- cursor --launch
-```
-
 </details>
 
 <details>
-<summary>OpenCode</summary>
+<summary><strong>OpenCode</strong></summary>
 
-Paste into OpenCode
+[Install OpenCode](https://opencode.ai/docs/) if the `opencode` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- opencode --setup user
+```
+
+**Install Katz and launch OpenCode**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- opencode --launch
+```
+
+**Already chatting?** Paste into OpenCode
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -107,18 +163,26 @@ to set up Katz for OpenCode with `opencode --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- opencode --launch
-```
-
 </details>
 
 <details>
-<summary>Pi</summary>
+<summary><strong>Pi</strong></summary>
 
-Paste into Pi
+[Install Pi](https://pi.dev/) if the `pi` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- pi --setup user
+```
+
+**Install Katz and launch Pi**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- pi --launch
+```
+
+**Already chatting?** Paste into Pi
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -128,18 +192,26 @@ to set up Katz for Pi with `pi --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- pi --launch
-```
-
 </details>
 
 <details>
-<summary>Google Antigravity CLI</summary>
+<summary><strong>Google Antigravity CLI</strong></summary>
 
-Paste into Google Antigravity CLI
+[Install Google Antigravity CLI](https://antigravity.google/docs/cli/getting-started) if the `agy` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- antigravity --setup user
+```
+
+**Install Katz and launch Google Antigravity CLI**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- antigravity --launch
+```
+
+**Already chatting?** Paste into Google Antigravity CLI
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -149,18 +221,26 @@ to set up Katz for Google Antigravity CLI with `antigravity --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- antigravity --launch
-```
-
 </details>
 
 <details>
-<summary>Vercel fx</summary>
+<summary><strong>Vercel fx</strong></summary>
 
-Paste into Vercel fx
+[Install Vercel fx](https://fx.sh/) if the `fx` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- fx --setup user
+```
+
+**Install Katz and launch Vercel fx**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- fx --launch
+```
+
+**Already chatting?** Paste into Vercel fx
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -170,18 +250,26 @@ to set up Katz for Vercel fx with `fx --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- fx --launch
-```
-
 </details>
 
 <details>
-<summary>Meta Muse Code</summary>
+<summary><strong>Meta Muse Code</strong></summary>
 
-Paste into Meta Muse Code
+[Install Meta Muse Code](https://dev.meta.ai/products/muse-code) if the `muse` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- muse --setup user
+```
+
+**Install Katz and launch Meta Muse Code**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- muse --launch
+```
+
+**Already chatting?** Paste into Meta Muse Code
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -191,18 +279,26 @@ to set up Katz for Meta Muse Code with `muse --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- muse --launch
-```
-
 </details>
 
 <details>
-<summary>Mistral Vibe</summary>
+<summary><strong>Mistral Vibe</strong></summary>
 
-Paste into Mistral Vibe
+[Install Mistral Vibe](https://github.com/mistralai/mistral-vibe) if the `vibe` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- vibe --setup user
+```
+
+**Install Katz and launch Mistral Vibe**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- vibe --launch
+```
+
+**Already chatting?** Paste into Mistral Vibe
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -212,18 +308,26 @@ to set up Katz for Mistral Vibe with `vibe --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- vibe --launch
-```
-
 </details>
 
 <details>
-<summary>Amp</summary>
+<summary><strong>Amp</strong></summary>
 
-Paste into Amp
+[Install Amp](https://ampcode.com/docs/cli) if the `amp` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- amp --setup user
+```
+
+**Install Katz and launch Amp**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- amp --launch
+```
+
+**Already chatting?** Paste into Amp
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -233,18 +337,26 @@ to set up Katz for Amp with `amp --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- amp --launch
-```
-
 </details>
 
 <details>
-<summary>Kiro CLI</summary>
+<summary><strong>Kiro CLI</strong></summary>
 
-Paste into Kiro CLI
+[Install Kiro CLI](https://kiro.dev/cli/) if the `kiro-cli` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- kiro --setup user
+```
+
+**Install Katz and launch Kiro CLI**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- kiro --launch
+```
+
+**Already chatting?** Paste into Kiro CLI
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -254,18 +366,26 @@ to set up Katz for Kiro CLI with `kiro --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- kiro --launch
-```
-
 </details>
 
 <details>
-<summary>Cline</summary>
+<summary><strong>Cline</strong></summary>
 
-Paste into Cline
+[Install Cline](https://github.com/cline/cline) if the `cline` command is missing.
+
+**Install Katz only**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- cline --setup user
+```
+
+**Install Katz and launch Cline**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- cline --launch
+```
+
+**Already chatting?** Paste into Cline
 
 ```text
 Run `katz skills show katz-harness` and follow its guidance.
@@ -275,13 +395,14 @@ to set up Katz for Cline with `cline --setup user`.
 Stay in this conversation. Help me start or resume a paper discussion.
 ```
 
-From a terminal
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- cline --launch
-```
-
 </details>
+
+## Start in your coding agent
+
+After terminal setup, look for `Katz ready`. Start a fresh agent session
+if necessary and ask it to run `katz skills show katz-harness` and follow
+the instructions. If it cannot find Katz, use the
+[verification steps](harnesses/README.md#verify-the-installation).
 
 [Setup options and local checkout instructions](harnesses/README.md) ·
 [Agent guide](src/katz/skills/katz-harness/SKILL.md)
@@ -399,7 +520,9 @@ investigation, and reporting.
 
 ## Install and verify
 
-Katz requires Python 3.11 or newer:
+If you used the [agent installer](#install-katz-for-your-coding-agent),
+you already have both CLIs. For a standalone CLI installation with Python
+3.11 or newer, run the following commands.
 
 ```bash
 python -m pip install --user --upgrade uv

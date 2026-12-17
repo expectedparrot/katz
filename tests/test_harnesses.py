@@ -125,8 +125,15 @@ def test_readme_and_setup_selectors_agree():
 
     readme = (ROOT / "README.md").read_text()
     guide = (ROOT / "harnesses/README.md").read_text()
-    commands = re.findall(r"^curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh "
-                          r"\| bash -s -- ([\w-]+) --launch$", readme, re.MULTILINE)
-    hosts = re.findall(r"^\| [^|]+ \| `([\w-]+)` \| `[\w-]+` \| `~/", guide, re.MULTILINE)
-    assert len(commands) == 13 and commands == hosts
+    tutorial = (ROOT / "docs/index.html").read_text()
+    agents = re.findall(r"^\| \[([^\]]+)\]\((https://\S+)\) \| `([\w-]+)` \| `([\w-]+)` \| `~/",
+                        guide, re.MULTILINE)
+    assert len({host for _, _, host, _ in agents}) == 13
+    installer = "https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh"
+    for name, url, host, binary in agents:
+        section = readme.split(f"<strong>{name}</strong></summary>")[1].split("</details>")[0]
+        assert f"[Install {name}]({url})" in section
+        for mode in ("--setup user", "--launch"):
+            assert f"curl -fsSL {installer} | bash -s -- {host} {mode}" in section.splitlines()
+        assert f'<option value="{host}" data-url="{url}" data-bin="{binary}">{name}</option>' in tutorial
     assert skills("search", "explain a paper")["results"][0]["name"] == "research-session"

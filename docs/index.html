@@ -19,6 +19,7 @@
     .philosophy,.contents{max-width:var(--measure);margin:34px 0 16px;padding:24px 28px;background:#f7f9f7;border:1px solid var(--rule);border-left:4px solid var(--green)}.philosophy h2,.contents h2{margin:0 0 13px;padding:0;color:var(--dark);font-size:23px;border:0}.philosophy ol{margin-bottom:0}.philosophy li{margin-bottom:9px}.contents ol{margin:0;padding-left:1.4rem;columns:2;column-gap:42px}.contents li{break-inside:avoid;margin:0 0 5px}.contents a{text-decoration:none}.contents a:hover{text-decoration:underline}.mermaid{max-width:var(--measure);margin:24px 0;padding:20px;background:#fff;border:1px solid var(--rule);text-align:center}.output-toggle{max-width:var(--measure);margin:12px 0 26px}.output-toggle summary{color:var(--green);font-size:13px;font-weight:700;cursor:pointer}.output-toggle[open] summary{margin-bottom:8px}.output-toggle pre{margin:0}
     figure.screenshot{max-width:var(--measure);margin:24px 0 30px}figure.screenshot img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px}figure.screenshot figcaption{margin-top:9px;color:var(--muted);font-size:13px;line-height:1.5}
     .chapter{font-size:.55em;vertical-align:.35em}table{width:100%;margin:20px 0 28px;border-collapse:collapse;font-size:14px}th,td{padding:11px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}th{color:#fff;background:var(--green)}tbody tr:nth-child(even){background:#f7f9f7}
+    #agent-picker{max-width:100%;padding:8px 12px;border:1px solid var(--green);border-radius:6px;background:white;color:var(--dark);font:inherit}
     footer{margin-top:85px;padding-top:28px;color:var(--muted);border-top:3px solid var(--green);font-size:13px}
     @media(max-width:960px){nav{position:static;width:auto;padding-bottom:22px}.nav-toggle{display:block}nav .part,nav>a:not(.brand),nav .small{display:none}nav.open .part{display:block}nav.open>a:not(.brand){display:inline-block}nav.open .small{display:block}nav .book{margin-bottom:14px}main{margin-left:0}article{padding:28px 24px 80px}.brand{max-width:270px}}@media(max-width:650px){h2{font-size:28px}table{display:block;overflow-x:auto}pre{padding-right:44px}.contents ol{columns:1}}@media print{nav,#progress,.copy,.nav-toggle{display:none!important}main{margin:0}article{max-width:none;padding:0}h2{break-before:page}pre{white-space:pre-wrap;color:#000;background:#eee}}
   </style>
@@ -29,7 +30,7 @@
   <a class="brand" href="https://www.expectedparrot.com/"><strong>Expected Parrot</strong><small>Open-source research tools</small></a>
   <div class="book">Version-aware manuscript review with Katz</div>
   <button class="nav-toggle" type="button" aria-expanded="false">Show tutorial contents</button>
-  <div class="part">Foundations</div><a href="#orientation">1. What Katz does</a><a href="#agent-interface">Let an agent discover the workflow</a><a href="#install">2. Prepare the workspace</a><a href="#paper2md">3. Prepare PDF or LaTeX input</a><a href="#register">4. Save the exact paper version</a>
+  <div class="part">Foundations</div><a href="#orientation">1. What Katz does</a><a href="#agent-interface">Install Katz for your agent</a><a href="#install">2. Prepare the workspace</a><a href="#paper2md">3. Prepare PDF or LaTeX input</a><a href="#register">4. Save the exact paper version</a>
   <div class="part">Review</div><a href="#structure">5. Divide the paper into sections</a><a href="#issue-ledger">Add a finding manually</a><a href="#spotters">6. Choose what to look for</a><a href="#edsl-run">7. Run the automated first pass</a><a href="#one-shot-review">8. Ask for one expert review</a><a href="#journal-review">Import an existing review</a><a href="#issues">9. Read the proposed findings</a><a href="#investigate">10. Decide which findings are real</a><a href="#human-triage">11. Ask people to classify findings</a><a href="#work-items">12. Turn findings into work items</a>
   <div class="part">Assessment</div><a href="#evaluate">13. Record whole-paper judgments</a><a href="#validate">14. Check the review data</a><a href="#report">15. Build the review website</a><a href="#revision">16. Track fixes in a revision</a>
   <div class="part">Audit trail</div><a href="#authority">Documentation authority</a><a href="#checklist">17. Files created</a>
@@ -41,7 +42,7 @@
     <h1>A worked manuscript review with Katz</h1>
     <p class="dek">Katz is primarily an agent-facing tool: its CLI returns structured JSON, its review jobs and results are portable EDSL objects, and its ledger preserves the evidence behind later agent actions. This tutorial walks through a complete manuscript review while explaining what each artifact is for.</p>
     <div class="cta"><span class="lead">See the finished product first:</span><a class="primary" href="investigated-review.html" target="_blank" rel="noopener noreferrer">Open the investigated review&nbsp;→</a><a class="ghost" href="review.html" target="_blank" rel="noopener noreferrer">Open the pre-investigation draft</a></div>
-    <div class="meta"><span>Tool: <strong><a href="https://github.com/expectedparrot/katz">Katz</a></strong></span><span>License: <strong>MIT</strong></span><span>Runtime: <strong>Python 3.11+</strong></span></div>
+    <div class="meta"><span><a href="#agent-interface">Install Katz for your coding agent</a></span><span>Tool: <strong><a href="https://github.com/expectedparrot/katz">Katz</a></strong></span><span>License: <strong>MIT</strong></span><span>Runtime: <strong>Python 3.11+</strong></span></div>
   </header>
 
   <section class="philosophy" aria-labelledby="philosophy-heading">
@@ -105,7 +106,7 @@ katz next</code></pre>
     <h2 id="contents-heading">Contents</h2>
     <ol>
       <li><a href="#orientation">What Katz does</a></li>
-      <li><a href="#agent-interface">Let an agent discover the workflow</a></li>
+      <li><a href="#agent-interface">Install Katz for your agent</a></li>
       <li><a href="#install">Prepare the workspace</a></li>
       <li><a href="#paper2md">Prepare PDF or LaTeX input</a></li>
       <li><a href="#register">Save the exact paper version</a></li>
@@ -135,8 +136,36 @@ katz next</code></pre>
   </section>
 
   <section id="agent-interface">
-    <h2>Start in Claude Code, Codex or another coding agent</h2>
-    <p>Follow the <a href="https://github.com/expectedparrot/katz/blob/main/harnesses/README.md">agent setup guide</a> for your host. In an open conversation, ask the agent to run the first command below and follow its guidance. It can search for specialized instructions as needed.</p>
+    <h2>Install Katz for your coding agent</h2>
+    <p>Use Bash on macOS, Linux or WSL. You’ll need curl, Git and either uv or Python 3.11–3.13 with venv and pip. The installer adds Katz, EDSL and the <code>katz-harness</code> skill.</p>
+    <div id="agent-setup" hidden>
+      <label for="agent-picker"><strong>Choose your agent</strong></label>
+      <select id="agent-picker">
+        <option value="claude-code" data-url="https://code.claude.com/docs/en/quickstart" data-bin="claude">Claude Code</option>
+        <option value="codex" data-url="https://developers.openai.com/codex/cli/" data-bin="codex">Codex</option>
+        <option value="copilot" data-url="https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli" data-bin="copilot">GitHub Copilot CLI</option>
+        <option value="cursor" data-url="https://cursor.com/cli" data-bin="cursor-agent">Cursor</option>
+        <option value="opencode" data-url="https://opencode.ai/docs/" data-bin="opencode">OpenCode</option>
+        <option value="pi" data-url="https://pi.dev/" data-bin="pi">Pi</option>
+        <option value="antigravity" data-url="https://antigravity.google/docs/cli/getting-started" data-bin="agy">Google Antigravity CLI</option>
+        <option value="fx" data-url="https://fx.sh/" data-bin="fx">Vercel fx</option>
+        <option value="muse" data-url="https://dev.meta.ai/products/muse-code" data-bin="muse">Meta Muse Code</option>
+        <option value="vibe" data-url="https://github.com/mistralai/mistral-vibe" data-bin="vibe">Mistral Vibe</option>
+        <option value="amp" data-url="https://ampcode.com/docs/cli" data-bin="amp">Amp</option>
+        <option value="kiro" data-url="https://kiro.dev/cli/" data-bin="kiro-cli">Kiro CLI</option>
+        <option value="cline" data-url="https://github.com/cline/cline" data-bin="cline">Cline</option>
+      </select>
+      <p>If the <code id="agent-bin"></code> command is missing, <a id="agent-download">install your agent</a> first. Then run one of the following commands.</p>
+      <p id="cursor-note" hidden>If Cursor provides only <code>agent</code>, install Katz only and then run <code>agent</code> yourself.</p>
+      <strong>Install Katz only</strong>
+      <pre class="wrap command-code"><code id="agent-install"></code></pre>
+      <strong>Install Katz and open your agent in this folder</strong>
+      <pre class="wrap command-code"><code id="agent-launch"></code></pre>
+    </div>
+    <p>The README has <a href="https://github.com/expectedparrot/katz#install-katz-for-your-coding-agent">install commands and prompts for all 13 agents</a>. The <a href="https://github.com/expectedparrot/katz/blob/main/harnesses/README.md">setup guide</a> covers project installs and troubleshooting.</p>
+    <h3>Start a conversation</h3>
+    <p>Once you see <code>Katz ready</code>, open your agent if needed and try “Run <code>katz skills show katz-harness</code> and follow its instructions. Help me understand Table 3 in draft.pdf.” If the agent can’t find Katz, use the <code>export PATH</code> command printed by the installer in the agent’s shell.</p>
+    <p>Your agent can look up specialized instructions as the discussion develops.</p>
     <pre class="wrap"><code>katz skills show katz-harness
 katz skills search "explain a paper" --snippets
 katz skills show research-session --reference SKILL.md</code></pre>
@@ -2527,7 +2556,23 @@ or describe the example as an association.
 </article></main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.2/dist/mermaid.min.js"></script>
 <script>
-  mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict'});
+  const picker = document.getElementById('agent-picker');
+  function updateAgentSetup() {
+    const option = picker.selectedOptions[0];
+    const command = 'curl -fsSL https://raw.githubusercontent.com/expectedparrot/katz/main/harnesses/install.sh | bash -s -- ' + option.value;
+    document.getElementById('agent-bin').textContent = option.dataset.bin;
+    document.getElementById('cursor-note').hidden = option.value !== 'cursor';
+    const link = document.getElementById('agent-download');
+    link.href = option.dataset.url;
+    link.textContent = 'install ' + option.textContent;
+    document.getElementById('agent-install').textContent = command + ' --setup user';
+    document.getElementById('agent-launch').textContent = command + ' --launch';
+  }
+  picker.addEventListener('change', updateAgentSetup);
+  updateAgentSetup();
+  document.getElementById('agent-setup').hidden = false;
+
+  window.mermaid?.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict'});
   const nav=document.querySelector('nav'),toggle=document.querySelector('.nav-toggle'),progress=document.querySelector('#progress');
   toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'Hide tutorial contents':'Show tutorial contents'});
   const humanCell=value=>{

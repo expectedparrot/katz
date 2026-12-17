@@ -27,34 +27,61 @@ automatic discovery. The CLI works in the current conversation.
 
 ## Terminal setup
 
-Use the [one-line command for your host](../README.md#start-in-your-coding-agent)
-or inspect [install.sh](install.sh) before running it. Use Bash on macOS,
-Linux or WSL with Git and either uv or Python 3.11–3.13 with venv and pip.
-The installer sets up Katz and its pinned EDSL dependency. Install the
-coding agent separately. PDF extraction needs `paper2md`, for example
-`uv tool install paper2md`. LaTeX preparation uses Pandoc.
+1. Choose your agent in the table. If its executable is missing, follow
+   the agent link to install it and sign in as needed.
+2. Use Bash on macOS, Linux or WSL with curl, Git and either uv or Python
+   3.11–3.13 with venv and pip. You can inspect [install.sh](install.sh)
+   before running it.
+3. Copy the [Katz command for your agent](../README.md#install-katz-for-your-coding-agent).
+   Choose `--setup user` for setup only or `--launch` to also open your agent
+   in the current directory. Both install Katz, its pinned EDSL dependency
+   and the entry skill. You can add another agent by repeating this step.
 
-| Agent | Selector | Executable | User skills |
+| Install agent | Selector | Executable | User skills |
 | --- | --- | --- | --- |
-| Claude Code | `claude-code` | `claude` | `~/.claude/skills` |
-| Codex | `codex` | `codex` | `~/.agents/skills` |
-| GitHub Copilot CLI | `copilot` | `copilot` | `~/.agents/skills` |
-| Cursor | `cursor` | `cursor-agent` | `~/.cursor/skills` |
-| OpenCode | `opencode` | `opencode` | `~/.config/opencode/skills` |
-| Pi | `pi` | `pi` | `~/.pi/agent/skills` |
-| Google Antigravity CLI | `antigravity` | `agy` | `~/.gemini/config/skills` |
-| Vercel fx | `fx` | `fx` | `~/.fx/skills` |
-| Meta Muse Code | `muse` | `muse` | `~/.agents/skills` |
-| Mistral Vibe | `vibe` | `vibe` | `~/.agents/skills` |
-| Amp | `amp` | `amp` | `~/.agents/skills` |
-| Kiro CLI | `kiro` | `kiro-cli` | `~/.kiro/skills` |
-| Cline | `cline` | `cline` | `~/.cline/skills` |
+| [Claude Code](https://code.claude.com/docs/en/quickstart) | `claude-code` | `claude` | `~/.claude/skills` |
+| [Codex](https://developers.openai.com/codex/cli/) | `codex` | `codex` | `~/.agents/skills` |
+| [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli) | `copilot` | `copilot` | `~/.agents/skills` |
+| [Cursor](https://cursor.com/cli) | `cursor` | `cursor-agent` | `~/.cursor/skills` |
+| [OpenCode](https://opencode.ai/docs/) | `opencode` | `opencode` | `~/.config/opencode/skills` |
+| [Pi](https://pi.dev/) | `pi` | `pi` | `~/.pi/agent/skills` |
+| [Google Antigravity CLI](https://antigravity.google/docs/cli/getting-started) | `antigravity` | `agy` | `~/.gemini/config/skills` |
+| [Vercel fx](https://fx.sh/) | `fx` | `fx` | `~/.fx/skills` |
+| [Meta Muse Code](https://dev.meta.ai/products/muse-code) | `muse` | `muse` | `~/.agents/skills` |
+| [Mistral Vibe](https://github.com/mistralai/mistral-vibe) | `vibe` | `vibe` | `~/.agents/skills` |
+| [Amp](https://ampcode.com/docs/cli) | `amp` | `amp` | `~/.agents/skills` |
+| [Kiro CLI](https://kiro.dev/cli/) | `kiro` | `kiro-cli` | `~/.kiro/skills` |
+| [Cline](https://github.com/cline/cline) | `cline` | `cline` | `~/.cline/skills` |
+
+If your [Cursor CLI](https://cursor.com/cli) uses `agent` and has no
+`cursor-agent` command, choose `--setup user` and run `agent` yourself.
+If `--launch` already printed `Katz ready`, you can skip reinstalling Katz.
 
 With `--launch` and a terminal attached, Claude Code and Codex receive
 a starter prompt. For other agents, ask “Use Katz to help me understand
 this paper.” If the host lacks automatic skill discovery, paste the
 prompt from the README. In a noninteractive shell the installer prints
 the next command. It never starts a review, signs in or selects a model.
+
+## Verify the installation
+
+After a user install, look for `Katz ready`. The installer checks that the
+skill loads. To check the same installation from a new terminal, run
+
+```bash
+export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/katz/harness-venv/bin:$PATH"
+katz version
+katz skills show katz-harness
+ep --help
+```
+
+The export applies to this shell. It also helps if `katz` was missing or
+pointed to an older installation. In your agent, ask it to run
+`katz skills show katz-harness` and follow the instructions. If the skill
+doesn't appear automatically, start a fresh session.
+
+For PDF extraction install `paper2md` with `uv tool install paper2md`.
+LaTeX preparation uses Pandoc.
 
 ## Scopes
 
